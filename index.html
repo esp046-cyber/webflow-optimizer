@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23080809'/%3E%3Cpath d='M90 28L28 58l62 31 62-31-62-31zM28 118l62 31 62-31M28 88l62 31 62-31' stroke='%2314b8a6' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#080809"/>
+<meta name="description" content="Webflow AI Content Optimizer — Node 22 + GPT-4.1 + Webflow Data API v2"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Webflow AI"/>
+<link rel="manifest" id="pwa-manifest"/>
+<title>Webflow AI Content Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark;scroll-behavior:smooth}
+:root{
+  --c-teal-1:#0d2e2b;--c-teal-2:#0f4d46;--c-teal-3:#14b8a6;--c-teal-4:#2dd4bf;--c-teal-5:#5eead4;
+  --c-bg:#080809;--c-bg2:#0c0c0e;--c-bg3:#111115;--c-bg4:#16161b;--c-bg5:#1c1c22;
+  --c-border:#1f1f27;--c-border2:#2a2a35;--c-border3:#383845;
+  --c-text:#e8eaf0;--c-text2:#9ea3b8;--c-text3:#9095b0;--c-text4:#6b6f85;
+  --c-white:#fff;
+  --c-blue:#3b82f6;--c-blue-dim:rgba(59,130,246,.12);
+  --c-purple:#a78bfa;--c-purple-dim:rgba(167,139,250,.1);
+  --c-red:#f87171;--c-red-dim:rgba(248,113,113,.1);
+  --c-amber:#fbbf24;--c-amber-dim:rgba(251,191,36,.1);
+  --c-green:#34d399;--c-green-dim:rgba(52,211,153,.1);
+  --font:\'Sora\',system-ui,sans-serif;
+  --mono:\'JetBrains Mono\',monospace;
+  --r:8px;--r-lg:14px;--r-xl:20px;
+  --sidebar-w:240px;
+  --shadow-teal:0 0 40px rgba(20,184,166,.18);
+  --shadow-card:0 1px 3px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.25);
+}
+body{font-family:var(--font);background:var(--c-bg);color:var(--c-text);min-height:100vh;display:flex;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--c-border3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--c-teal-3)}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar-w);min-height:100vh;
+  background:var(--c-bg2);
+  border-right:1px solid var(--c-border);
+  display:flex;flex-direction:column;
+  position:fixed;left:0;top:0;bottom:0;z-index:50;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+.sb-head{
+  padding:22px 18px 18px;
+  border-bottom:1px solid var(--c-border);
+  display:flex;align-items:center;gap:11px;
+}
+.sb-logo{
+  width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--c-teal-3),#0891b2);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 1px rgba(20,184,166,.3),0 4px 12px rgba(20,184,166,.2);
+}
+.sb-brand{font-size:.8125rem;font-weight:700;color:var(--c-white);line-height:1.15}
+.sb-brand-sub{font-size:.5625rem;color:var(--c-teal-4);font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-top:1px}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.sb-section-label{font-size:.5625rem;font-weight:600;color:var(--c-text4);letter-spacing:.1em;text-transform:uppercase;padding:10px 8px 4px}
+.sb-link{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:var(--r);
+  font-size:.8125rem;font-weight:500;color:var(--c-text3);
+  cursor:pointer;transition:all .18s;user-select:none;
+  text-decoration:none;position:relative;
+}
+.sb-link svg{opacity:.55;transition:opacity .18s;flex-shrink:0}
+.sb-link:hover{background:var(--c-bg4);color:var(--c-text)}
+.sb-link:hover svg{opacity:.8}
+.sb-link.active{background:rgba(20,184,166,.1);color:var(--c-teal-4)}
+.sb-link.active svg{opacity:1}
+.sb-link.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:60%;width:2.5px;background:var(--c-teal-3);border-radius:0 2px 2px 0}
+.sb-badge{margin-left:auto;background:var(--c-teal-1);color:var(--c-teal-4);font-size:.5625rem;font-weight:700;padding:1px 6px;border-radius:20px;border:1px solid rgba(20,184,166,.2)}
+.sb-divider{height:1px;background:var(--c-border);margin:6px 8px}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--c-border)}
+.sb-foot-status{display:flex;align-items:center;gap:7px;font-size:.6875rem;color:var(--c-text3)}
+.sb-foot-dot{width:6px;height:6px;border-radius:50%;background:var(--c-teal-3);animation:pulse-dot 2s ease-in-out infinite}
+.sb-foot-ver{font-family:var(--mono);font-size:.5625rem;color:var(--c-text4);margin-top:4px}
+
+/* ── TOPBAR ── */
+.main-wrap{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;height:52px;
+  background:rgba(8,8,9,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--c-border);
+  padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.topbar-l{display:flex;align-items:center;gap:10px}
+.topbar-r{display:flex;align-items:center;gap:8px}
+#menu-btn{display:none;background:none;border:none;color:var(--c-text2);cursor:pointer;padding:6px;border-radius:6px;align-items:center;justify-content:center;transition:background .15s}
+#menu-btn:hover{background:var(--c-bg4)}
+.wf-pill{
+  display:flex;align-items:center;gap:7px;
+  background:var(--c-bg3);border:1px solid var(--c-border2);
+  border-radius:999px;padding:5px 12px 5px 8px;
+  font-size:.75rem;color:var(--c-text2);font-weight:500;
+}
+.wf-dot{width:7px;height:7px;border-radius:50%;background:var(--c-teal-3);animation:pulse-dot 2s ease-in-out infinite}
+.wf-dot.off{background:var(--c-red);animation:none}
+.toggle{position:relative;display:inline-block;width:36px;height:20px}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--c-border2);border-radius:20px;cursor:pointer;transition:.25s}
+.toggle-thumb{position:absolute;height:14px;width:14px;left:3px;top:3px;background:var(--c-white);border-radius:50%;transition:.25s;pointer-events:none}
+.toggle input:checked+.toggle-track{background:var(--c-teal-3)}
+.toggle input:checked~.toggle-thumb{transform:translateX(16px)}
+.topbar-btn{
+  display:flex;align-items:center;gap:6px;
+  background:none;border:1px solid var(--c-border2);border-radius:var(--r);
+  padding:6px 12px;font-size:.75rem;font-weight:500;color:var(--c-text2);
+  cursor:pointer;font-family:var(--font);transition:all .18s;
+}
+.topbar-btn:hover{border-color:var(--c-teal-3);color:var(--c-teal-4);background:rgba(20,184,166,.05)}
+.avatar-btn{
+  display:flex;align-items:center;gap:7px;
+  background:var(--c-bg3);border:1px solid var(--c-border2);
+  border-radius:999px;padding:3px 10px 3px 3px;
+  cursor:pointer;transition:border-color .18s;
+}
+.avatar-btn:hover{border-color:rgba(20,184,166,.4)}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--c-teal-3),#0891b2);display:flex;align-items:center;justify-content:center;font-size:.625rem;font-weight:700;color:var(--c-white)}
+.avatar-name{font-size:.75rem;color:var(--c-text);font-weight:500}
+
+/* ── CONTENT ── */
+.content{flex:1;padding:28px;max-width:1400px}
+.panel{display:none}.panel.active{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeSlide .3s cubic-bezier(.4,0,.2,1)}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-size:1.375rem;font-weight:700;color:var(--c-white);letter-spacing:-.02em}
+.page-sub{font-size:.8125rem;color:var(--c-text3);margin-top:3px;line-height:1.5}
+.section-title{font-size:.875rem;font-weight:600;color:var(--c-text);letter-spacing:-.01em}
+
+/* ── GRID ── */
+.g2{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.g3{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+.g4{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}
+.g-auto{display:grid;gap:16px}
+
+/* ── CARD ── */
+.card{background:var(--c-bg3);border:1px solid var(--c-border);border-radius:var(--r-lg);transition:border-color .2s,box-shadow .2s;box-shadow:var(--shadow-card)}
+.card-p{padding:20px}
+.card-hover:hover{border-color:var(--c-border3);box-shadow:0 4px 24px rgba(0,0,0,.35)}
+
+/* ── STAT CARDS ── */
+.stat{
+  background:linear-gradient(145deg,#111116,#0e1210);
+  border:1px solid #1e2520;padding:20px;border-radius:var(--r-lg);
+  position:relative;overflow:hidden;
+}
+.stat::after{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle at top right,rgba(20,184,166,.06),transparent 70%);pointer-events:none}
+.stat-label{font-size:.6875rem;font-weight:600;color:var(--c-text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.stat-value{font-size:2rem;font-weight:700;color:var(--c-white);letter-spacing:-.03em;line-height:1}
+.stat-value sub{font-size:1.1rem;color:var(--c-text3);font-weight:400;vertical-align:baseline}
+.stat-delta{display:flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:600;margin-top:8px}
+.delta-up{color:var(--c-teal-4)}
+.delta-neutral{color:var(--c-text3)}
+.sparkline{position:absolute;bottom:0;right:0;opacity:.35}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--font);font-size:.8125rem;font-weight:600;
+  padding:.55rem 1.1rem;border-radius:var(--r);
+  cursor:pointer;transition:all .18s;border:none;white-space:nowrap;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-primary{background:var(--c-teal-3);color:#012b26}
+.btn-primary:hover:not(:disabled){background:var(--c-teal-4);transform:translateY(-1px);box-shadow:var(--shadow-teal)}
+.btn-primary:active:not(:disabled){transform:translateY(0);box-shadow:none}
+.btn-ghost{background:transparent;color:var(--c-text2);border:1px solid var(--c-border2)}
+.btn-ghost:hover:not(:disabled){border-color:var(--c-teal-3);color:var(--c-teal-4);background:rgba(20,184,166,.04)}
+.btn-danger{background:var(--c-red-dim);color:var(--c-red);border:1px solid rgba(248,113,113,.2)}
+.btn-danger:hover:not(:disabled){background:rgba(248,113,113,.18)}
+.btn-sm{font-size:.75rem;padding:.42rem .85rem}
+.btn-xs{font-size:.6875rem;padding:.3rem .65rem;border-radius:6px}
+.btn-full{width:100%}
+
+/* ── FORMS ── */
+.label{display:block;font-size:.6875rem;font-weight:600;color:var(--c-text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.input,.select,.textarea{
+  background:var(--c-bg);border:1px solid var(--c-border2);border-radius:var(--r);
+  padding:.6rem .875rem;color:var(--c-text);font-size:.8125rem;
+  width:100%;transition:border-color .18s,box-shadow .18s;
+  font-family:var(--font);
+}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--c-teal-3);box-shadow:0 0 0 3px rgba(20,184,166,.12)}
+.input::placeholder,.textarea::placeholder{color:var(--c-text4)}
+.textarea{resize:vertical;line-height:1.65}
+.select option{background:#1a1a22}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:5px;font-size:.625rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.b-teal{background:rgba(20,184,166,.12);color:var(--c-teal-4);border:1px solid rgba(20,184,166,.18)}
+.b-red{background:var(--c-red-dim);color:var(--c-red);border:1px solid rgba(248,113,113,.18)}
+.b-amber{background:var(--c-amber-dim);color:var(--c-amber);border:1px solid rgba(251,191,36,.18)}
+.b-blue{background:var(--c-blue-dim);color:#93c5fd;border:1px solid rgba(59,130,246,.18)}
+.b-purple{background:var(--c-purple-dim);color:var(--c-purple);border:1px solid rgba(167,139,250,.18)}
+.b-slate{background:rgba(148,163,184,.07);color:var(--c-text2);border:1px solid var(--c-border2)}
+.b-green{background:var(--c-green-dim);color:var(--c-green);border:1px solid rgba(52,211,153,.2)}
+
+/* ── SPINNER ── */
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.15);border-top-color:currentColor;border-radius:50%;animation:rotate .55s linear infinite;display:inline-block;flex-shrink:0}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── TOAST ── */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--r);
+  font-size:.8125rem;font-weight:500;color:var(--c-white);pointer-events:auto;
+  box-shadow:0 8px 40px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.04);
+  animation:toastIn .28s cubic-bezier(.4,0,.2,1);max-width:320px;
+}
+.toast.out{animation:toastOut .22s ease forwards}
+.toast-icon{width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.t-success{background:#0a3830;border:1px solid rgba(20,184,166,.3)}
+.t-error{background:#3d1010;border:1px solid rgba(248,113,113,.3)}
+.t-info{background:#0f1e3d;border:1px solid rgba(59,130,246,.3)}
+.t-warn{background:#3d2700;border:1px solid rgba(251,191,36,.3)}
+@keyframes toastIn{from{transform:translateX(16px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{transform:translateX(16px);opacity:0}}
+
+/* ── PROGRESS ── */
+.prog-wrap{height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--c-teal-3),var(--c-teal-4))}
+
+/* ── SEO SCORE RING ── */
+.score-ring-wrap{display:flex;align-items:center;gap:16px}
+.score-ring{position:relative;width:80px;height:80px;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-track{fill:none;stroke:var(--c-bg5,#1c1c22);stroke-width:7}
+.score-ring-fill{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1),stroke .4s}
+.score-ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:1.25rem;font-weight:700;color:var(--c-white);line-height:1}
+.score-ring-lbl{font-size:.5rem;color:var(--c-text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.score-meta{display:flex;flex-direction:column;gap:7px}
+.score-meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.75rem}
+.score-meta-label{color:var(--c-text3)}
+.score-meta-val{font-weight:600}
+
+/* ── ACTIVITY FEED ── */
+.feed{display:flex;flex-direction:column}
+.feed-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--c-border);font-size:.75rem}
+.feed-item:last-child{border-bottom:none}
+.feed-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.feed-text{color:var(--c-text2);line-height:1.4}
+.feed-time{font-size:.6875rem;color:var(--c-text4);margin-top:3px}
+.feed-action{margin-left:auto;flex-shrink:0}
+
+/* ── BAR CHART ── */
+.bchart{display:flex;align-items:flex-end;gap:8px;height:100px;padding:0 2px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:default}
+.bcol-val{font-size:.625rem;color:var(--c-teal-4);font-weight:700}
+.bcol-bar{width:100%;border-radius:4px 4px 0 0;transition:height .7s cubic-bezier(.4,0,.2,1),background .2s;position:relative}
+.bcol-bar:hover{filter:brightness(1.2)}
+.bcol-day{font-size:.625rem;color:var(--c-text4)}
+.chart-tooltip{
+  position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--c-bg5);border:1px solid var(--c-border3);
+  border-radius:6px;padding:5px 8px;font-size:.6875rem;color:var(--c-text);
+  white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:10;font-family:var(--font);
+}
+.bcol:hover .chart-tooltip{opacity:1}
+
+/* ── TABLE ── */
+.tbl-head{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--c-border);font-size:.6875rem;font-weight:600;color:var(--c-text4);text-transform:uppercase;letter-spacing:.05em}
+.tbl-row{display:flex;align-items:center;gap:14px;padding:11px 18px;border-bottom:1px solid var(--c-border);transition:background .15s;font-size:.8125rem}
+.tbl-row:last-child{border-bottom:none}
+.tbl-row:hover{background:rgba(255,255,255,.025)}
+.tbl-row:hover .row-actions{opacity:1}
+.tc-check{width:18px;flex-shrink:0}
+.tc-title{width:200px;font-weight:500;color:var(--c-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-slug{width:168px;color:var(--c-text3);font-family:var(--mono);font-size:.6875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-meta{flex:1;color:var(--c-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem}
+.tc-score{width:72px;text-align:center;font-weight:700;font-family:var(--mono)}
+.tc-status{width:104px;text-align:center}
+.chk{width:16px;height:16px;border-radius:4px;cursor:pointer;accent-color:var(--c-teal-3);flex-shrink:0}
+.s-green{color:var(--c-teal-4)}
+.s-amber{color:var(--c-amber)}
+.s-red{color:var(--c-red)}
+.row-actions{opacity:0;display:flex;gap:4px;transition:opacity .15s;margin-left:auto}
+
+/* ── SEO PANEL ── */
+.seo-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.seo-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.seo-metric{background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--r);padding:10px 12px;text-align:center}
+.seo-metric-l{font-size:.625rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c-text4)}
+.seo-metric-v{font-size:.9375rem;font-weight:700;margin-top:3px}
+.seo-sugg{display:flex;flex-direction:column;gap:8px}
+.seo-sugg-item{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);font-size:.75rem;line-height:1.5}
+.seo-sugg-item.ok{background:rgba(20,184,166,.05);border:1px solid rgba(20,184,166,.14)}
+.seo-sugg-item.tip{background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.14)}
+.seo-sugg-icon{flex-shrink:0;width:14px;height:14px;margin-top:1px}
+.word-count{font-size:.6875rem;color:var(--c-text4);text-align:right;margin-top:4px;font-family:var(--mono)}
+
+/* ── INTEGRATIONS ── */
+.int-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.int-card{padding:20px}
+.int-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.int-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.int-name{font-size:.875rem;font-weight:600;color:var(--c-white);line-height:1.2}
+.int-status{font-size:.6875rem;font-weight:500;margin-top:2px}
+.int-desc{font-size:.75rem;color:var(--c-text3);margin-bottom:14px;line-height:1.5}
+.int-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.int-stat{background:var(--c-bg);border:1px solid var(--c-border);border-radius:6px;padding:8px 10px}
+.int-stat-l{font-size:.5625rem;color:var(--c-text4);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.int-stat-v{font-size:.875rem;font-weight:700;color:var(--c-text);margin-top:1px}
+.int-add{
+  min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-style:dashed;border-color:var(--c-border2);cursor:pointer;transition:border-color .2s,background .2s;
+}
+.int-add:hover{border-color:rgba(20,184,166,.35);background:rgba(20,184,166,.03)}
+.int-add-plus{width:36px;height:36px;border-radius:50%;border:1px solid var(--c-border3);display:flex;align-items:center;justify-content:center;color:var(--c-text3);font-size:1.4rem;margin-bottom:10px}
+
+/* ── ANALYTICS ── */
+.an-chart-wrap{position:relative}
+.an-bars{display:flex;align-items:flex-end;gap:5px;height:140px}
+.an-bar{flex:1;border-radius:3px 3px 0 0;cursor:default;transition:background .2s,filter .2s;position:relative}
+.an-bar:hover{filter:brightness(1.25)}
+.an-bar:hover .chart-tooltip{opacity:1}
+.an-labels{display:flex;justify-content:space-between;margin-top:6px;padding:0 2px}
+.an-label{flex:1;text-align:center;font-size:.5625rem;color:var(--c-text4)}
+.an-axis{display:flex;justify-content:space-between;margin-bottom:6px}
+.an-axis-val{font-size:.5625rem;color:var(--c-text4);font-family:var(--mono)}
+.dist-rows{display:flex;flex-direction:column;gap:10px}
+.dist-row{display:flex;align-items:center;gap:10px;font-size:.75rem}
+.dist-lbl{width:52px;color:var(--c-text3);font-family:var(--mono);font-size:.6875rem}
+.dist-bar-wrap{flex:1}
+.dist-pct{width:28px;color:var(--c-text2);text-align:right;font-weight:600}
+.usage-rows{display:flex;flex-direction:column;gap:10px}
+.usage-row{display:flex;align-items:center;gap:10px;font-size:.75rem}
+.usage-lbl{width:88px;color:var(--c-text3)}
+.usage-wrap{flex:1}
+.usage-amt{width:64px;color:var(--c-text2);text-align:right;font-family:var(--mono);font-size:.6875rem}
+
+/* ── LOGS ── */
+.log-toolbar{display:flex;align-items:center;gap:6px;background:var(--c-bg2);border-bottom:1px solid var(--c-border);padding:8px 16px}
+.log-dot{width:11px;height:11px;border-radius:50%}
+.log-title{font-size:.6875rem;color:var(--c-text3);font-family:var(--mono);margin-left:6px}
+.log-body-wrap{padding:14px 16px;font-family:var(--mono);font-size:.6875rem;background:var(--c-bg);max-height:540px;overflow-y:auto;line-height:1}
+.ll{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.025);display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.ll-ts{color:var(--c-text4);flex-shrink:0}
+.ll-method{font-weight:600;flex-shrink:0}
+.ll-svc{color:#93c5fd;flex-shrink:0}
+.ll-path{flex-shrink:0}
+.ll-body{color:var(--c-text4);word-break:break-all}
+.m-get{color:#60a5fa}.m-post{color:var(--c-amber)}.m-patch{color:var(--c-purple)}.m-delete{color:var(--c-red)}.m-ok{color:var(--c-teal-4)}.m-err{color:var(--c-red)}
+.p-req{color:var(--c-text2)}.p-ok{color:var(--c-teal-4)}.p-err{color:var(--c-red)}
+
+/* ── PWA INSTALL ── */
+#install-banner{
+  position:fixed;bottom:80px;right:20px;z-index:999;
+  background:linear-gradient(135deg,#0a2e28,#091f1e);
+  border:1px solid rgba(20,184,166,.3);border-radius:var(--r-lg);
+  padding:18px;width:288px;box-shadow:0 8px 40px rgba(0,0,0,.7);
+  animation:fadeSlide .35s cubic-bezier(.4,0,.2,1);
+}
+#install-banner h4{font-size:.875rem;font-weight:700;color:var(--c-white);margin-bottom:5px}
+#install-banner p{font-size:.75rem;color:var(--c-text3);line-height:1.5;margin-bottom:14px}
+#install-banner .ibtns{display:flex;gap:8px}
+.hidden{display:none!important}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  .main-wrap{margin-left:0}
+  #menu-btn{display:flex!important}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .seo-split{grid-template-columns:1fr}
+  .int-grid{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr}
+  .tc-slug,.tc-meta{display:none}
+}
+
+/* ══════════════════════════════════════════
+   WCAG 2.2 AA + MICRO-INTERACTIONS LAYER
+   ══════════════════════════════════════════ */
+
+/* ── Skip link (keyboard navigation) ── */
+.skip-link{
+  position:absolute;top:-100px;left:16px;z-index:9999;
+  background:var(--c-teal-3);color:#012b26;
+  padding:10px 18px;border-radius:var(--r);font-weight:700;font-size:.875rem;
+  text-decoration:none;transition:top .2s;
+}
+.skip-link:focus{top:8px;outline:3px solid var(--c-teal-4);outline-offset:2px}
+
+/* ── Universal focus ring (WCAG 2.4.7 + 2.4.11) ── */
+:focus-visible{
+  outline:2px solid var(--c-teal-3) !important;
+  outline-offset:3px !important;
+  border-radius:4px;
+}
+/* Remove for mouse users, keep for keyboard */
+:focus:not(:focus-visible){outline:none !important}
+
+/* ── Sidebar links keyboard focus ── */
+.sb-link:focus-visible{
+  outline:2px solid var(--c-teal-3);
+  outline-offset:1px;
+  background:var(--c-bg4);
+}
+
+/* ── Button focus rings ── */
+.btn:focus-visible,.topbar-btn:focus-visible{
+  outline:2px solid var(--c-teal-3);
+  outline-offset:2px;
+}
+
+/* ── Input focus (already has box-shadow, add outline too) ── */
+.input:focus-visible,.select:focus-visible,.textarea:focus-visible{
+  outline:2px solid var(--c-teal-3);
+  outline-offset:0;
+}
+
+/* ── Checkbox focus ── */
+.chk:focus-visible{outline:2px solid var(--c-teal-3);outline-offset:2px}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .fade-in{animation:none !important}
+}
+
+/* ══ MICRO-INTERACTIONS ══ */
+
+/* ── Button ripple ── */
+.btn{position:relative;overflow:hidden}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at var(--rx,50%) var(--ry,50%),rgba(255,255,255,.18) 0%,transparent 60%);
+  opacity:0;transition:opacity .4s;pointer-events:none;
+}
+.btn:active::after{opacity:1;transition:opacity 0s}
+
+/* ── Stat card hover lift ── */
+.stat{transition:transform .22s cubic-bezier(.4,0,.2,1),box-shadow .22s,border-color .22s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 0 1px rgba(20,184,166,.15);border-color:rgba(20,184,166,.2)}
+
+/* ── Card hover ── */
+.card-hover{transition:transform .22s cubic-bezier(.4,0,.2,1),box-shadow .22s,border-color .22s}
+.card-hover:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.4);border-color:var(--c-border3)}
+
+/* ── Sidebar link slide ── */
+.sb-link::after{
+  content:'';position:absolute;right:8px;top:50%;transform:translateY(-50%) scaleX(0);
+  width:4px;height:4px;border-radius:50%;background:var(--c-teal-3);
+  transition:transform .2s,opacity .2s;opacity:0;
+}
+.sb-link:hover::after{transform:translateY(-50%) scaleX(1);opacity:.6}
+
+/* ── Checkbox tick animation ── */
+.chk{transition:transform .15s cubic-bezier(.4,0,.2,1)}
+.chk:checked{transform:scale(1.15)}
+
+/* ── Input shake on error ── */
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+.input-error{animation:shake .4s cubic-bezier(.4,0,.2,1);border-color:var(--c-red)!important;box-shadow:0 0 0 3px rgba(248,113,113,.15)!important}
+
+/* ── Animated number counter ── */
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.stat-value{animation:countUp .6s cubic-bezier(.4,0,.2,1) both}
+.stat:nth-child(1) .stat-value{animation-delay:.05s}
+.stat:nth-child(2) .stat-value{animation-delay:.1s}
+.stat:nth-child(3) .stat-value{animation-delay:.15s}
+.stat:nth-child(4) .stat-value{animation-delay:.2s}
+
+/* ── Progress bar animated entrance ── */
+@keyframes progIn{from{width:0}to{}}
+.prog-fill{animation:progIn .9s cubic-bezier(.4,0,.2,1) both}
+
+/* ── Feed item stagger ── */
+.feed-item{opacity:0;animation:feedIn .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes feedIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.feed-item:nth-child(1){animation-delay:.05s}
+.feed-item:nth-child(2){animation-delay:.1s}
+.feed-item:nth-child(3){animation-delay:.15s}
+.feed-item:nth-child(4){animation-delay:.2s}
+.feed-item:nth-child(5){animation-delay:.25s}
+
+/* ── Badge pulse (new badge) ── */
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.sb-badge{animation:badgePulse 3s ease-in-out infinite}
+
+/* ── Score ring entrance ── */
+@keyframes ringIn{from{stroke-dashoffset:213.6}to{}}
+.score-ring-fill.animating{animation:ringIn 1s cubic-bezier(.4,0,.2,1)}
+
+/* ── Log line fade ── */
+.ll{opacity:0;animation:feedIn .25s ease forwards}
+
+/* ── Toggle thumb bounce ── */
+.toggle input:checked~.toggle-thumb{animation:thumbBounce .3s cubic-bezier(.4,0,.2,1)}
+@keyframes thumbBounce{0%{transform:translateX(16px) scale(1.2)}60%{transform:translateX(16px) scale(.9)}100%{transform:translateX(16px) scale(1)}}
+
+/* ── Tooltip fade ── */
+.chart-tooltip{
+  transition:opacity .15s,transform .15s;
+  transform:translateY(4px) translateX(-50%);
+}
+.bcol:hover .chart-tooltip,.an-bar:hover .chart-tooltip{
+  opacity:1;transform:translateY(0) translateX(-50%);
+}
+
+/* ── Table row reveal ── */
+.tbl-row{opacity:0;animation:feedIn .2s ease forwards}
+.tbl-row:nth-child(1){animation-delay:.02s}
+.tbl-row:nth-child(2){animation-delay:.04s}
+.tbl-row:nth-child(3){animation-delay:.06s}
+.tbl-row:nth-child(4){animation-delay:.08s}
+.tbl-row:nth-child(5){animation-delay:.1s}
+.tbl-row:nth-child(6){animation-delay:.12s}
+.tbl-row:nth-child(7){animation-delay:.14s}
+.tbl-row:nth-child(8){animation-delay:.16s}
+
+/* ── Button loading state ── */
+.btn.loading{pointer-events:none}
+.btn.loading .btn-text{opacity:0}
+
+/* ── Floating label effect for search ── */
+#bulk-q:focus{
+  box-shadow:0 0 0 3px rgba(20,184,166,.12);
+}
+
+/* ── Sidebar overlay on mobile ── */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:49;backdrop-filter:blur(2px);
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#sidebar.open~.sidebar-overlay,
+.sidebar-overlay.show{display:block}
+
+/* ── Keyboard shortcut hints ── */
+.kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);border:1px solid var(--c-border3);
+  border-radius:4px;padding:1px 5px;font-family:var(--mono);
+  font-size:.5625rem;color:var(--c-text3);line-height:1.6;
+}
+
+/* ── Accessible color: status dots now have text label ── */
+.status-dot-wrap{display:flex;align-items:center;gap:5px}
+
+/* ── High contrast mode support ── */
+@media (forced-colors: active) {
+  .btn-primary{border:2px solid ButtonText}
+  .badge{border:1px solid ButtonText}
+  .sb-link.active{border:2px solid Highlight}
+  .prog-fill{background:Highlight}
+}
+
+/* ── Print styles ── */
+@media print{
+  #sidebar,.topbar,#toasts,#install-banner{display:none!important}
+  .main-wrap{margin-left:0}
+  .panel{display:block!important}
+  .card{break-inside:avoid;border:1px solid #ccc}
+}
+
+
+/* ══════════════════════════════════════════
+   FINAL PASS: PWA + WCAG + MICRO v4.0
+   ══════════════════════════════════════════ */
+
+/* ── iOS safe-area insets (notch/home bar) ── */
+body{
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.topbar{
+  padding-left: calc(24px + env(safe-area-inset-left));
+  padding-right: calc(24px + env(safe-area-inset-right));
+}
+#sidebar{
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#toasts{
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: calc(20px + env(safe-area-inset-right));
+}
+
+/* ── WCO overlay for standalone (window-controls-overlay) ── */
+@media (display-mode: window-controls-overlay) {
+  .topbar { padding-top: env(titlebar-area-height, 0); height: calc(52px + env(titlebar-area-height, 0)); }
+  .sb-head { padding-top: calc(22px + env(titlebar-area-height, 0)); }
+}
+
+/* ── Scroll progress bar (top of page) ── */
+#scroll-progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--c-teal-3),var(--c-teal-4));
+  z-index:9999;transition:width .1s linear;
+  border-radius:0 2px 2px 0;
+}
+
+/* ── Page load bar ── */
+#page-load-bar{
+  position:fixed;top:0;left:0;height:2px;z-index:99999;
+  background:linear-gradient(90deg,var(--c-teal-3),var(--c-teal-4),var(--c-teal-3));
+  background-size:200% 100%;
+  animation:loadSlide 1.2s ease-in-out,loadShimmer 1s linear infinite;
+  border-radius:0 2px 2px 0;
+}
+@keyframes loadSlide{from{width:0;opacity:1}to{width:100%;opacity:0}}
+@keyframes loadShimmer{to{background-position:-200% 0}}
+
+/* ── Scroll-to-top button ── */
+#scroll-top{
+  position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));
+  right:calc(24px + env(safe-area-inset-right));
+  width:40px;height:40px;border-radius:50%;
+  background:var(--c-bg4);border:1px solid var(--c-border3);
+  color:var(--c-text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:translateY(12px) scale(.85);
+  transition:opacity .25s,transform .25s;z-index:100;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+#scroll-top.visible{opacity:1;transform:translateY(0) scale(1)}
+#scroll-top:hover{background:var(--c-teal-3);border-color:var(--c-teal-3);color:#012b26;transform:translateY(-2px) scale(1)}
+#scroll-top:focus-visible{outline:2px solid var(--c-teal-3);outline-offset:2px}
+
+/* ── Loading skeleton shimmer ── */
+@keyframes shimmer{
+  0%{background-position:-400px 0}
+  100%{background-position:400px 0}
+}
+.skeleton{
+  background:linear-gradient(90deg,var(--c-bg4) 25%,var(--c-bg5) 50%,var(--c-bg4) 75%);
+  background-size:400px 100%;
+  animation:shimmer 1.4s ease-in-out infinite;
+  border-radius:4px;
+}
+.skeleton-line{height:12px;margin-bottom:8px}
+.skeleton-line.w-75{width:75%}
+.skeleton-line.w-50{width:50%}
+.skeleton-line.w-90{width:90%}
+.skeleton-block{height:80px;width:100%;border-radius:var(--r)}
+
+/* ── Typing indicator (AI generating) ── */
+.typing-dots{display:inline-flex;align-items:center;gap:4px;padding:4px 0}
+.typing-dots span{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--c-teal-3);display:inline-block;
+  animation:typingBounce 1.2s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ── Confetti burst keyframes ── */
+@keyframes confettiFly{
+  0%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(0);opacity:0}
+}
+.confetti-piece{
+  position:fixed;width:8px;height:8px;border-radius:2px;
+  pointer-events:none;z-index:9998;
+  animation:confettiFly .9s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+/* ── Animated gradient on primary btn ── */
+.btn-primary{
+  background:linear-gradient(135deg,var(--c-teal-3) 0%,#0891b2 50%,var(--c-teal-3) 100%);
+  background-size:200% 100%;
+  transition:background-position .4s ease,transform .18s,box-shadow .18s;
+}
+.btn-primary:hover:not(:disabled){
+  background-position:-100% 0;
+}
+
+/* ── Tooltip delay ── */
+.chart-tooltip{transition-delay:.3s}
+.bcol:hover .chart-tooltip,.an-bar:hover .chart-tooltip{transition-delay:0s}
+
+/* ── Scroll margin for focus (WCAG 2.4.12) ── */
+[id]{scroll-margin-top:60px}
+:focus-visible{scroll-margin:8px}
+
+/* ── Touch targets min 44×44px ── */
+.sb-link{min-height:40px}
+.btn{min-height:36px}
+.btn-primary{min-height:38px}
+.topbar-btn{min-height:34px}
+@media (pointer:coarse){
+  .sb-link{min-height:48px}
+  .btn{min-height:44px}
+  .btn-sm{min-height:40px}
+  .topbar-btn{min-height:44px}
+  .chk{width:20px;height:20px}
+}
+
+/* ── prefers-color-scheme: light (WCAG 1.4.11) ── */
+@media (prefers-color-scheme: light) {
+  :root {
+    --c-bg: #f8fafc;
+    --c-bg2: #f1f5f9;
+    --c-bg3: #e8edf5;
+    --c-bg4: #dde3ee;
+    --c-bg5: #d0d9e8;
+    --c-border: #cbd5e1;
+    --c-border2: #b0bcd4;
+    --c-border3: #94a3b8;
+    --c-text: #0f172a;
+    --c-text2: #334155;
+    --c-text3: #475569;
+    --c-text4: #64748b;
+    --c-white: #0f172a;
+    --shadow-card: 0 1px 3px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.07);
+    --shadow-teal: 0 0 24px rgba(20,184,166,.3);
+  }
+  .stat{background:linear-gradient(145deg,#f0fdf9,#e8f8f5);border-color:#99f6e4}
+  .stat::after{background:radial-gradient(circle at top right,rgba(20,184,166,.12),transparent 70%)}
+  #sidebar{background:var(--c-bg2)}
+  .topbar{background:rgba(248,250,252,.92)}
+  .log-body-wrap{background:var(--c-bg2)}
+  .btn-primary{color:#fff}
+  html{color-scheme:light dark}
+}
+
+/* ── Network offline banner ── */
+#offline-banner{
+  position:fixed;top:52px;left:var(--sidebar-w);right:0;z-index:200;
+  background:linear-gradient(90deg,#3d1a00,#4a2200);
+  border-bottom:1px solid rgba(251,191,36,.3);
+  padding:10px 24px;font-size:.8125rem;font-weight:500;color:var(--c-amber);
+  display:flex;align-items:center;gap:10px;
+  transform:translateY(-100%);transition:transform .3s;
+}
+#offline-banner.show{transform:translateY(0)}
+#offline-banner svg{flex-shrink:0}
+
+/* ── Bulk table GRID ARIA roles ── */
+[role="grid"]{width:100%}
+[role="columnheader"]{font-weight:600;user-select:none}
+[role="columnheader"][aria-sort]:hover{color:var(--c-teal-4);cursor:pointer}
+
+/* ── Fieldset reset for form groups ── */
+fieldset{border:none;padding:0;margin:0}
+legend{font-size:.6875rem;font-weight:600;color:var(--c-text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:block}
+
+/* ── aria-busy spinner indicator on buttons ── */
+[aria-busy="true"]{opacity:.8;cursor:wait}
+
+/* ── Light mode aware stat card sparklines ── */
+@media (prefers-color-scheme: light) {
+  .sparkline polyline[stroke*="rgba(20,184,166"]{stroke:rgba(13,148,136,.6)}
+}
+
+</style>
+</head>
+<body>
+
+<div id="offline-banner" role="alert" aria-live="assertive">
+  <svg aria-hidden="true" focusable="false" width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0119 12.55M5 12.55a10.94 10.94 0 015.17-2.39M10.71 5.05A16 16 0 0122.56 9M1.42 9a15.91 15.91 0 014.7-2.88M8.53 16.11a6 6 0 016.95 0M12 20h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>You're offline — app running from cache. Changes will sync when reconnected.</span>
+</div>
+<div id="page-load-bar"></div>
+<div id="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="sidebar-overlay" id="sb-overlay" data-action="close-sidebar"></div>
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <svg aria-hidden="true" focusable="false" width="17" height="17" fill="none" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#012b26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="sb-brand">Webflow AI</div>
+      <div class="sb-brand-sub">Content Optimizer</div>
+    </div>
+  </div>
+  <nav class="sb-nav" role="navigation" aria-label="Main navigation">
+    <div class="sb-section-label">Main</div>
+    <a class="sb-link active" data-nav="dashboard" aria-current="page" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Dashboard
+      <span class="sb-badge">Live</span>
+    </a>
+    <div class="sb-section-label">Tools</div>
+    <a class="sb-link" data-nav="generator" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Content Generator
+    </a>
+    <a class="sb-link" data-nav="seo" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      SEO Optimizer
+    </a>
+    <a class="sb-link" data-nav="bulk" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h12M3 18h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Bulk Updater
+    </a>
+    <div class="sb-section-label">System</div>
+    <a class="sb-link" data-nav="integrations" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Integrations
+    </a>
+    <a class="sb-link" data-nav="analytics" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Analytics
+    </a>
+    <div class="sb-divider"></div>
+    <a class="sb-link" data-nav="logs" role="link" tabindex="0">
+      <svg aria-hidden="true" focusable="false" width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="1.8"/><polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="1.8"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="8" y1="17" x2="12" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      API Logs
+    </a>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-foot-status"><div class="sb-foot-dot"></div>System operational</div>
+    <div class="sb-foot-ver">v3.1.0 · Node 22.14 · GPT-4.1 · Data API v2</div>
+  </div>
+</aside>
+
+<!-- ── MAIN WRAP ── -->
+<div class="main-wrap">
+  <header class="topbar" role="banner">
+    <div class="topbar-l">
+      <button id="menu-btn" data-action="toggle-sidebar" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <svg aria-hidden="true" focusable="false" width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <nav aria-label="Breadcrumb" style="display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--c-text3)">
+        <span style="color:var(--c-text4)">Webflow AI</span>
+        <span aria-hidden="true" style="color:var(--c-border3)">/</span>
+        <span id="breadcrumb-label" aria-current="page" style="color:var(--c-text2);font-weight:500">Dashboard</span>
+      </nav>
+      <div class="wf-pill" role="status" aria-live="polite" aria-label="Webflow connection status">
+        <div class="wf-dot" id="wf-dot"></div>
+        <span id="wf-status-label">Connected · Webflow Data API v2</span>
+      </div>
+      <label class="toggle" title="Toggle Webflow connection" aria-label="Toggle Webflow connection">
+        <input type="checkbox" id="wf-toggle" checked data-action="toggle-wf" id="wf-toggle">
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+    <div class="topbar-r">
+      <button class="topbar-btn" data-action="download" aria-label="Download PWA HTML file">
+        <svg aria-hidden="true" focusable="false" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download PWA
+      </button>
+      <button class="topbar-btn" aria-label="Notifications (3 unread)" style="border-color:rgba(20,184,166,.25);color:var(--c-teal-4)" data-action="notif">
+        <svg aria-hidden="true" focusable="false" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="sb-badge" style="margin-left:0">3</span>
+      </button>
+      <div class="avatar-btn">
+        <div class="avatar">JD</div>
+        <span class="avatar-name">Jake Doe</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="content" id="main-content" role="main">
+
+    <!-- ╔══════════════════════ DASHBOARD ═══════════════════════╗ -->
+    <div id="panel-dashboard" data-page-title="Dashboard — Webflow AI Optimizer" class="panel active fade-in">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Webflow CMS optimization overview · March 2026</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" data-action="sync">
+            <svg aria-hidden="true" focusable="false" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Sync Now
+          </button>
+          <button class="btn btn-primary btn-sm" data-nav="generator">+ New Content</button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="g4" style="margin-bottom:20px">
+        <div class="stat" role="article">
+          <div class="stat-label">Items Optimized</div>
+          <div class="stat-value" data-target="1284" data-suffix="">1,284</div>
+          <div class="stat-delta delta-up">
+            <svg aria-hidden="true" focusable="false" width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            12% vs last week
+          </div>
+          <svg aria-hidden="true" focusable="false" class="sparkline" width="80" height="30" viewBox="0 0 80 30"><polyline fill="none" stroke="rgba(20,184,166,.4)" stroke-width="1.5" points="0,25 13,20 26,22 39,14 52,10 65,7 80,3"/></svg>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Avg SEO Score</div>
+          <div class="stat-value" data-target="87" data-suffix="">87<sub>/100</sub></div>
+          <div class="stat-delta delta-up">
+            <svg aria-hidden="true" focusable="false" width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            +23pts from baseline
+          </div>
+          <svg aria-hidden="true" focusable="false" class="sparkline" width="80" height="30" viewBox="0 0 80 30"><polyline fill="none" stroke="rgba(20,184,166,.4)" stroke-width="1.5" points="0,28 13,24 26,26 39,18 52,12 65,8 80,4"/></svg>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Tokens Used</div>
+          <div class="stat-value" data-target="342" data-suffix="k">342<sub>k</sub></div>
+          <div class="stat-delta delta-neutral">GPT-4.1 · $8.42 cost</div>
+          <svg aria-hidden="true" focusable="false" class="sparkline" width="80" height="30" viewBox="0 0 80 30"><polyline fill="none" stroke="rgba(96,165,250,.4)" stroke-width="1.5" points="0,28 13,22 26,18 39,15 52,12 65,9 80,5"/></svg>
+        </div>
+        <div class="stat">
+          <div class="stat-label">API Calls · v2</div>
+          <div class="stat-value" data-target="4200" data-suffix="">4.2<sub>k</sub></div>
+          <div class="stat-delta delta-up">
+            <svg aria-hidden="true" focusable="false" width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            99.8% success rate
+          </div>
+          <svg aria-hidden="true" focusable="false" class="sparkline" width="80" height="30" viewBox="0 0 80 30"><polyline fill="none" stroke="rgba(167,139,250,.4)" stroke-width="1.5" points="0,26 13,20 26,23 39,15 52,9 65,6 80,2"/></svg>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:16px">
+        <div class="card card-p">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+            <div class="section-title">SEO Score Trend · Last 7 Days</div>
+            <span class="badge b-teal">+27pts avg</span>
+          </div>
+          <div id="dash-chart"></div>
+        </div>
+        <div class="card card-p">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="section-title">Recent Activity</div>
+            <button class="btn btn-xs btn-ghost" data-nav="logs">View all</button>
+          </div>
+          <div class="feed" id="activity-feed" role="list" aria-label="Recent activity">
+            <div class="feed-item" role="listitem"><div class="feed-dot" style="background:var(--c-teal-4)"></div><div><div class="feed-text">Bulk optimized 6 blog posts via GPT-4.1</div><div class="feed-time">2 min ago · Bulk Updater</div></div></div>
+            <div class="feed-item" role="listitem"><div class="feed-dot" style="background:var(--c-blue)"></div><div><div class="feed-text">Generated landing page hero copy (Landing Page Hero)</div><div class="feed-time">14 min ago · Content Generator</div></div></div>
+            <div class="feed-item" role="listitem"><div class="feed-dot" style="background:var(--c-purple)"></div><div><div class="feed-text">SEO rewrite: 42 → 91 score (+49pts)</div><div class="feed-time">1 hr ago · SEO Optimizer</div></div></div>
+            <div class="feed-item" role="listitem"><div class="feed-dot" style="background:var(--c-teal-4)"></div><div><div class="feed-text">Webflow Data API v2 sync completed (8 items)</div><div class="feed-time">2 hr ago · Integrations</div></div></div>
+            <div class="feed-item" role="listitem"><div class="feed-dot" style="background:var(--c-amber)"></div><div><div class="feed-text">Rate limit hit · auto-retried after 1.2s</div><div class="feed-time">3 hr ago · API</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="g3">
+        <div class="card card-p card-hover" style="cursor:pointer" data-nav="generator">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:32px;height:32px;border-radius:8px;background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.2);display:flex;align-items:center;justify-content:center">
+              <svg aria-hidden="true" focusable="false" width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="var(--c-teal-4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="section-title">Generate Content</div>
+          </div>
+          <p style="font-size:.75rem;color:var(--c-text3);line-height:1.5">GPT-4.1 powered blog posts, landing pages, product descriptions & more.</p>
+        </div>
+        <div class="card card-p card-hover" style="cursor:pointer" data-nav="seo">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:32px;height:32px;border-radius:8px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center">
+              <svg aria-hidden="true" focusable="false" width="14" height="14" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" stroke="#93c5fd" stroke-width="2"/><path d="m21 21-4-4" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="section-title">SEO Optimizer</div>
+          </div>
+          <p style="font-size:.75rem;color:var(--c-text3);line-height:1.5">Rewrite & score content. Live keyword density, readability & H1/H2 analysis.</p>
+        </div>
+        <div class="card card-p card-hover" style="cursor:pointer" data-nav="bulk">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--c-purple-dim);border:1px solid rgba(167,139,250,.2);display:flex;align-items:center;justify-content:center">
+              <svg aria-hidden="true" focusable="false" width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h12M3 18h8" stroke="var(--c-purple)" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="section-title">Bulk Updater</div>
+          </div>
+          <p style="font-size:.75rem;color:var(--c-text3);line-height:1.5">AI-update titles, slugs, meta & rich text across your entire CMS collection.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════ GENERATOR ═══════════════════════╗ -->
+    <div id="panel-generator" data-page-title="Content Generator — Webflow AI Optimizer" class="panel fade-in">
+      <div style="margin-bottom:24px">
+        <h1 class="page-title">Content Generator</h1>
+        <p class="page-sub">GPT-4.1 · 1M token context · Webflow-optimized copy</p>
+      </div>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <fieldset class="card card-p" style="display:flex;flex-direction:column;gap:14px"><legend>Generation Settings</legend>
+            <div>
+              <label class="label">Content Type</label>
+              <select class="select" id="g-type" aria-label="Content type">
+                <option>Blog Post</option><option>Product Description</option><option>Landing Page Hero</option><option>Meta Description</option><option>Social Caption</option><option>Email Subject Line</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Tone</label>
+              <select class="select" id="g-tone" aria-label="Tone">
+                <option>Professional</option><option>Conversational</option><option>Bold & Direct</option><option>Empathetic</option><option>Playful</option><option>Technical</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Length</label>
+              <select class="select" id="g-len" aria-label="Length">
+                <option>Short (~150w)</option><option selected>Medium (~400w)</option><option>Long (~800w)</option><option>Extended (~1500w)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Target Keywords</label>
+              <input class="input" id="g-kw" aria-label="Target keywords" placeholder="no-code, AI design, Webflow…"/>
+            </div>
+            <div>
+              <label class="label">Audience</label>
+              <select class="select" id="g-audience" aria-label="Target audience">
+                <option>Web agencies</option><option>SaaS founders</option><option>E-commerce brands</option><option>Freelance designers</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-full" id="g-btn" data-action="gen-content">
+              <svg aria-hidden="true" focusable="false" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Generate with GPT-4.1
+            </button>
+          </div>
+          <div class="card card-p" style="font-size:.75rem">
+            <div class="section-title" style="margin-bottom:10px">Model Info</div>
+            <div style="display:flex;flex-direction:column;gap:6px;color:var(--c-text3)">
+              <div style="display:flex;justify-content:space-between"><span>Model</span><span style="color:var(--c-teal-4);font-family:var(--mono);font-size:.6875rem">gpt-4.1</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Context</span><span style="color:var(--c-text2);font-family:var(--mono);font-size:.6875rem">1M tokens</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Temp</span><span style="color:var(--c-text2);font-family:var(--mono);font-size:.6875rem">0.72</span></div>
+              <div style="display:flex;justify-content:space-between"><span>API</span><span style="color:var(--c-text2);font-family:var(--mono);font-size:.6875rem">v1/chat</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="label">Prompt / Topic</label>
+            <textarea class="textarea" id="g-prompt" aria-label="Prompt or topic" aria-describedby="g-prompt-hint" rows="4" placeholder="e.g. The future of no-code web design with AI assistants in 2026 — what agencies need to know…"></textarea><span id="g-prompt-hint" style="font-size:.625rem;color:var(--c-text4);display:block;margin-top:3px">Describe the topic, audience, or brief for the AI to write about</span>
+          </div>
+          <div class="card card-p" style="min-height:360px;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <div class="section-title">Generated Output</div>
+              <div style="display:flex;gap:6px" id="g-actions" class="hidden">
+                <span id="g-wordcount" style="font-size:.6875rem;color:var(--c-text4);font-family:var(--mono);align-self:center"></span>
+                <button class="btn btn-ghost btn-xs" data-action="copy-gen">Copy</button>
+                <button class="btn btn-primary btn-xs" data-action="push-wf">Push to Webflow</button>
+              </div>
+            </div>
+            <div id="g-output" style="font-size:.8125rem;color:var(--c-text3);font-style:italic;flex:1;line-height:1.7">Output will appear here after generation…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════ SEO OPTIMIZER ════════════════════╗ -->
+    <div id="panel-seo" data-page-title="SEO Optimizer — Webflow AI Optimizer" class="panel fade-in">
+      <div style="margin-bottom:24px">
+        <h1 class="page-title">SEO Optimizer</h1>
+        <p class="page-sub">AI-powered rewrite with live scoring · keyword density · readability analysis</p>
+      </div>
+
+      <div class="seo-split">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <label class="label" style="margin:0">Original Content</label>
+            <span class="badge b-red" id="seo-score-before">Score: 42</span>
+          </div>
+          <textarea class="textarea" id="seo-before" aria-label="Original content to optimize" rows="11" placeholder="Paste existing content…">We make websites. Our company does web design and stuff. Contact us if you want a site. We use the latest technology to build great websites for businesses of all sizes. Our team is experienced and friendly.</textarea>
+          <div class="word-count" id="seo-wc-before">200 words</div>
+          <div class="seo-metrics">
+            <div class="seo-metric"><div class="seo-metric-l">Readability</div><div class="seo-metric-v s-red">Poor</div></div>
+            <div class="seo-metric"><div class="seo-metric-l">Density</div><div class="seo-metric-v s-amber">0.4%</div></div>
+            <div class="seo-metric"><div class="seo-metric-l">H1/H2</div><div class="seo-metric-v s-red">Missing</div></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <label class="label" style="margin:0">AI-Optimized Output</label>
+            <span class="badge b-teal" id="seo-score-after">Score: —</span>
+          </div>
+          <textarea class="textarea" id="seo-after" aria-label="AI-optimized output" aria-readonly="true" rows="11" placeholder="Optimized content appears here…" readonly></textarea>
+          <div class="word-count" id="seo-wc-after"></div>
+          <div class="seo-metrics">
+            <div class="seo-metric"><div class="seo-metric-l">Readability</div><div class="seo-metric-v" id="sm-read" style="color:var(--c-text4)">—</div></div>
+            <div class="seo-metric"><div class="seo-metric-l">Density</div><div class="seo-metric-v" id="sm-kw" style="color:var(--c-text4)">—</div></div>
+            <div class="seo-metric"><div class="seo-metric-l">H1/H2</div><div class="seo-metric-v" id="sm-h" style="color:var(--c-text4)">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score ring + controls -->
+      <div class="card card-p" style="margin-bottom:16px">
+        <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg aria-hidden="true" focusable="false" width="80" height="80" viewBox="0 0 80 80">
+                <circle class="score-ring-track" cx="40" cy="40" r="34"/>
+                <circle id="seo-ring-fill" class="score-ring-fill" cx="40" cy="40" r="34" stroke="var(--c-teal-3)" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+              </svg>
+              <div class="score-ring-val"><span id="seo-ring-num">—</span><span class="score-ring-lbl">SEO</span></div>
+            </div>
+            <div class="score-meta">
+              <div class="score-meta-row"><span class="score-meta-label">Before</span><span class="score-meta-val s-red">42</span></div>
+              <div class="score-meta-row"><span class="score-meta-label">After</span><span class="score-meta-val" id="sco-after-disp" style="color:var(--c-text4)">—</span></div>
+              <div class="score-meta-row"><span class="score-meta-label">Delta</span><span class="score-meta-val" id="sco-delta" style="color:var(--c-text4)">—</span></div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <div style="flex:1;min-width:180px">
+              <label class="label">Focus Keywords</label>
+              <input class="input" id="seo-kw" aria-label="Focus keywords" aria-describedby="seo-kw-hint" value="web design, no-code, Webflow agency"/><span id="seo-kw-hint" style="font-size:.625rem;color:var(--c-text4);display:block;margin-top:3px">Comma-separated keywords for density analysis</span>
+            </div>
+            <div>
+              <label class="label">Industry</label>
+              <select class="select" style="width:144px">
+                <option>SaaS / Tech</option><option>Agency</option><option>E-commerce</option><option>Healthcare</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="seo-btn" data-action="run-seo">
+              <svg aria-hidden="true" focusable="false" width="13" height="13" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="2"/><path d="m21 21-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Optimize & Score
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="seo-sugg-wrap" class="card card-p hidden">
+        <div class="section-title" style="margin-bottom:12px">AI Suggestions</div>
+        <div class="seo-sugg" id="seo-sugg"></div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════ BULK UPDATER ═════════════════════╗ -->
+    <div id="panel-bulk" data-page-title="Bulk Updater — Webflow AI Optimizer" class="panel fade-in">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap">
+        <div>
+          <h1 class="page-title">Bulk Updater</h1>
+          <p class="page-sub">AI-optimize entire Webflow CMS collections via Data API v2 bulk endpoints</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="input" style="width:200px;font-size:.75rem" placeholder="Search items…" id="bulk-q" aria-label="Search CMS items" data-action="bulk-search"/>
+          <button class="btn btn-ghost btn-sm" data-action="reset-bulk">Reset</button>
+          <button class="btn btn-primary btn-sm" id="bulk-btn" data-action="run-bulk">
+            <svg aria-hidden="true" focusable="false" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Optimize Selected
+          </button>
+        </div>
+      </div>
+      <div class="card" role="table" aria-label="Webflow CMS items" style="overflow:hidden">
+        <div class="tbl-head" role="rowgroup"><div role="row">
+          <div class="tc-check" role="columnheader" aria-sort="none"><input type="checkbox" class="chk" id="chk-all" data-action="chk-all" aria-label="Select all items"/></div>
+          <div class="tc-title" role="columnheader">Title</div>
+          <div class="tc-slug" role="columnheader">Slug</div>
+          <div class="tc-meta" role="columnheader">Meta Description</div>
+          <div class="tc-score" role="columnheader" aria-sort="descending">SEO</div>
+          <div class="tc-status" role="columnheader">Status</div>
+        </div>
+        <div id="bulk-table" role="grid" aria-label="CMS items to optimize" aria-rowcount="8"></div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════ INTEGRATIONS ═════════════════════╗ -->
+    <div id="panel-integrations" data-page-title="Integrations — Webflow AI Optimizer" class="panel fade-in">
+      <div style="margin-bottom:24px">
+        <h1 class="page-title">Integrations</h1>
+        <p class="page-sub">Connected services · all running on Node 22 / Express 5.1</p>
+      </div>
+      <div class="int-grid">
+        <div class="card int-card">
+          <div class="int-head">
+            <div class="int-icon" style="background:#0c1a30;border:1px solid #1a3a60;font-size:.875rem;font-weight:700;color:#818cf8;font-family:var(--mono)">Wf</div>
+            <div><div class="int-name">Webflow Data API</div><div class="int-status" style="color:var(--c-teal-4)">● Connected · v2</div></div>
+          </div>
+          <div class="int-desc">OAuth 2.0 · my-agency.webflow.io · Next-gen CMS architecture (migrated Feb 2026)</div>
+          <div class="int-stat-grid">
+            <div class="int-stat"><div class="int-stat-l">Collections</div><div class="int-stat-v">3</div></div>
+            <div class="int-stat"><div class="int-stat-l">Rate limit</div><div class="int-stat-v">120/min</div></div>
+          </div>
+          <div class="prog-wrap" style="margin-bottom:6px"><div class="prog-fill" style="width:64%"></div></div>
+          <div style="font-size:.6875rem;color:var(--c-text4);margin-bottom:12px">64% of hourly quota used</div>
+          <button class="btn btn-ghost btn-sm btn-full">Reconfigure OAuth</button>
+        </div>
+        <div class="card int-card">
+          <div class="int-head">
+            <div class="int-icon" style="background:#0f1a0f;border:1px solid #1e3d1e">🤖</div>
+            <div><div class="int-name">OpenAI API</div><div class="int-status" style="color:var(--c-teal-4)">● Active · GPT-4.1</div></div>
+          </div>
+          <div class="int-desc">Model: gpt-4.1 · Temp: 0.72 · Context: 1M tokens · Latest checkpoint</div>
+          <div class="int-stat-grid">
+            <div class="int-stat"><div class="int-stat-l">Quota used</div><div class="int-stat-v">32%</div></div>
+            <div class="int-stat"><div class="int-stat-l">Est. cost</div><div class="int-stat-v">$8.42</div></div>
+          </div>
+          <div class="prog-wrap" style="margin-bottom:6px"><div class="prog-fill" style="width:32%"></div></div>
+          <div style="font-size:.6875rem;color:var(--c-text4);margin-bottom:12px">$8.42 of $50 monthly budget</div>
+          <button class="btn btn-ghost btn-sm btn-full">View Usage</button>
+        </div>
+        <div class="card int-card">
+          <div class="int-head">
+            <div class="int-icon" style="background:#1a1000;border:1px solid #3d2800">⚡</div>
+            <div><div class="int-name">Node.js Server</div><div class="int-status" style="color:var(--c-teal-4)">● Running · Port 3001</div></div>
+          </div>
+          <div class="int-desc">Express 5.1 · Node 22.14 LTS · Uptime: 14d 3h 22m</div>
+          <div class="int-stat-grid">
+            <div class="int-stat"><div class="int-stat-l">CPU</div><div class="int-stat-v">2.4%</div></div>
+            <div class="int-stat"><div class="int-stat-l">Memory</div><div class="int-stat-v">128 MB</div></div>
+          </div>
+          <div class="int-stat-grid">
+            <div class="int-stat"><div class="int-stat-l">Requests/hr</div><div class="int-stat-v">1,284</div></div>
+            <div class="int-stat"><div class="int-stat-l">Error rate</div><div class="int-stat-v" style="color:var(--c-teal-4)">0.2%</div></div>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-full">View Logs</button>
+        </div>
+        <div class="card int-card" style="background:rgba(20,184,166,.02)">
+          <div class="int-head">
+            <div class="int-icon" style="background:#0a1a14;border:1px solid #1a3d2a">🔌</div>
+            <div><div class="int-name">MCP Server</div><div class="int-status" style="color:var(--c-amber)">◎ Beta · Connected</div></div>
+          </div>
+          <div class="int-desc">Webflow MCP Server · AI-driven site data access · Component registry · Modular dev pipeline</div>
+          <div class="int-stat-grid">
+            <div class="int-stat"><div class="int-stat-l">Tools</div><div class="int-stat-v">12</div></div>
+            <div class="int-stat"><div class="int-stat-l">Resources</div><div class="int-stat-v">8</div></div>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-full">Configure MCP</button>
+        </div>
+        <div class="card int-card int-add" data-action="add-integration">
+          <div class="int-add-plus">+</div>
+          <div style="font-size:.875rem;color:var(--c-text3);font-weight:600">Add Integration</div>
+          <div style="font-size:.75rem;color:var(--c-text4);margin-top:4px">Ahrefs · SEMrush · GA4 · Slack</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════ ANALYTICS ════════════════════════╗ -->
+    <div id="panel-analytics" data-page-title="Analytics — Webflow AI Optimizer" class="panel fade-in">
+      <div style="margin-bottom:24px">
+        <h1 class="page-title">Analytics</h1>
+        <p class="page-sub">Optimization impact · Jan–Mar 2026</p>
+      </div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card card-p">
+          <div class="section-title" style="margin-bottom:16px">SEO Score Distribution</div>
+          <div class="dist-rows">
+            <div class="dist-row"><span class="dist-lbl">90–100</span><div class="dist-bar-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:40%"></div></div></div><span class="dist-pct">40%</span></div>
+            <div class="dist-row"><span class="dist-lbl">70–89</span><div class="dist-bar-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:35%;background:var(--c-blue)"></div></div></div><span class="dist-pct">35%</span></div>
+            <div class="dist-row"><span class="dist-lbl">50–69</span><div class="dist-bar-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:18%;background:var(--c-amber)"></div></div></div><span class="dist-pct">18%</span></div>
+            <div class="dist-row"><span class="dist-lbl">&lt;50</span><div class="dist-bar-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:7%;background:var(--c-red)"></div></div></div><span class="dist-pct">7%</span></div>
+          </div>
+        </div>
+        <div class="card card-p">
+          <div class="section-title" style="margin-bottom:16px">Token Usage · GPT-4.1</div>
+          <div class="usage-rows">
+            <div class="usage-row"><span class="usage-lbl">Content Gen</span><div class="usage-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:60%"></div></div></div><span class="usage-amt">204k tkns</span></div>
+            <div class="usage-row"><span class="usage-lbl">SEO Rewrites</span><div class="usage-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:28%"></div></div></div><span class="usage-amt">96k tkns</span></div>
+            <div class="usage-row"><span class="usage-lbl">Bulk Updates</span><div class="usage-wrap"><div class="prog-wrap"><div class="prog-fill" style="width:12%"></div></div></div><span class="usage-amt">42k tkns</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;padding-top:16px;margin-top:16px;border-top:1px solid var(--c-border)">
+            <span style="color:var(--c-text3)">Est. monthly cost</span>
+            <span style="color:var(--c-teal-4);font-weight:700">$8.42 / $50 budget</span>
+          </div>
+        </div>
+      </div>
+      <div class="card card-p">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div class="section-title">Organic Traffic Impact · Simulated 7-month trend</div>
+          <span class="badge b-green">+158% since AI optimization</span>
+        </div>
+        <div class="an-chart-wrap">
+          <div class="an-bars" id="an-chart"></div>
+          <div class="an-labels" id="an-labels"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════ API LOGS ══════════════════════════╗ -->
+    <div id="panel-logs" data-page-title="API Logs — Webflow AI Optimizer" class="panel fade-in">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
+        <div>
+          <h1 class="page-title">API Logs</h1>
+          <p class="page-sub">Real-time trace · Node 22 → GPT-4.1 → Webflow Data API v2</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" data-action="inject-logs">Simulate Traffic</button>
+          <button class="btn btn-danger btn-sm" data-action="clear-logs">Clear</button>
+        </div>
+      </div>
+      <div class="card" style="overflow:hidden">
+        <div class="log-toolbar">
+          <div class="log-dot" style="background:#ef4444;opacity:.7"></div>
+          <div class="log-dot" style="background:#f59e0b;opacity:.7"></div>
+          <div class="log-dot" style="background:var(--c-teal-3);opacity:.7"></div>
+          <span class="log-title">wf-optimizer/api-logger.js · Express 5.1 · Node 22.14</span>
+        </div>
+        <div class="log-body-wrap" id="log-container" role="log" aria-live="polite" aria-label="API activity log"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PWA Install Banner -->
+<div id="install-banner" class="hidden">
+  <h4>📲 Install as App</h4>
+  <p>Add Webflow AI Optimizer to your home screen for offline access and a native app experience.</p>
+  <div class="ibtns">
+    <button class="btn btn-primary btn-sm" id="install-btn">Install</button>
+    <button class="btn btn-ghost btn-sm" data-action="dismiss-install">Later</button>
+  </div>
+</div>
+
+<button id="scroll-top" aria-label="Scroll to top of page" data-action="scroll-top-btn">
+  <svg aria-hidden="true" focusable="false" width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+// ═══════════════════════════════════════
+// PWA SETUP
+// ═══════════════════════════════════════
+(function setupPWA() {
+  const MF = {
+    id:"/webflow-ai-optimizer/",
+    name:"Webflow AI Content Optimizer",
+    short_name:"Webflow AI",
+    description:"Node 22 + GPT-4.1 + Webflow Data API v2",
+    start_url:"./", scope:"./",
+    display:"standalone",
+    display_override:["window-controls-overlay","standalone","minimal-ui"],
+    background_color:"#080809", theme_color:"#080809",
+    orientation:"any", lang:"en",
+    categories:["productivity","business"],
+    icons:[
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='28' fill='%23080809'/%3E%3Cpath d='M96 32L32 64l64 32 64-32-64-32zM32 128l64 32 64-32M32 96l64 32 64-32' stroke='%2314b8a6' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml",purpose:"any"},
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='64' fill='%2314b8a6'/%3E%3Cpath d='M256 100L100 178l156 78 156-78-156-78zM100 334l156 78 156-78M100 256l156 78 156-78' stroke='%23012b26' stroke-width='22' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml",purpose:"maskable"}
+    ],
+    shortcuts:[
+      {name:"Content Generator",url:"./#generator"},
+      {name:"SEO Optimizer",url:"./#seo"},
+      {name:"Bulk Updater",url:"./#bulk"}
+    ],
+    screenshots:[
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 800'%3E%3Crect width='1280' height='800' fill='%23080809'/%3E%3Ctext x='640' y='410' text-anchor='middle' fill='%2314b8a6' font-size='28' font-family='sans-serif'%3EWebflow AI Content Optimizer%3C/text%3E%3C/svg%3E",sizes:"1280x800",type:"image/svg+xml",form_factor:"wide",label:"Dashboard"},
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844'%3E%3Crect width='390' height='844' fill='%23080809'/%3E%3Ctext x='195' y='430' text-anchor='middle' fill='%2314b8a6' font-size='18' font-family='sans-serif'%3EWebflow AI%3C/text%3E%3C/svg%3E",sizes:"390x844",type:"image/svg+xml",form_factor:"narrow",label:"Mobile"}
+    ],
+    edge_side_panel:{preferred_width:400},
+    share_target:{action:"./#generator",method:"GET",params:{title:"title",text:"text",url:"url"}}
+  };
+  const mBlob = new Blob([JSON.stringify(MF)], {type:'application/json'});
+  const mEl = document.getElementById('pwa-manifest');
+  if (mEl) { mEl.href = URL.createObjectURL(mBlob); mEl.rel = 'manifest'; }
+
+  const SW = `const C='wf-ai-v3';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll([self.location.href||'/']).catch(()=>{})).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl));return res}).catch(()=>caches.match(e.request))))});`;
+  if ('serviceWorker' in navigator) {
+    const sBlob = new Blob([SW], {type:'text/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(sBlob), {scope:'./'}).catch(()=>{});
+  }
+})();
+
+// ═══════════════════════════════════════
+// CONSTANTS & STATE
+// ═══════════════════════════════════════
+const PANELS = ['dashboard','generator','seo','bulk','integrations','analytics','logs'];
+const PAGE_TITLES = {
+  dashboard:'Dashboard — Webflow AI Optimizer',
+  generator:'Content Generator — Webflow AI Optimizer',
+  seo:'SEO Optimizer — Webflow AI Optimizer',
+  bulk:'Bulk Updater — Webflow AI Optimizer',
+  integrations:'Integrations — Webflow AI Optimizer',
+  analytics:'Analytics — Webflow AI Optimizer',
+  logs:'API Logs — Webflow AI Optimizer'
+};
+const PANEL_LABELS = {
+  dashboard:'Dashboard', generator:'Content Generator', seo:'SEO Optimizer',
+  bulk:'Bulk Updater', integrations:'Integrations', analytics:'Analytics', logs:'API Logs'
+};
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function nav(id) {
+  PANELS.forEach(p => {
+    const el = document.getElementById('panel-' + p);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('panel-' + id);
+  if (target) {
+    target.classList.remove('fade-in');
+    void target.offsetWidth;
+    target.classList.add('active', 'fade-in');
+  }
+  document.querySelectorAll('.sb-link').forEach((l, i) => {
+    const active = PANELS[i] === id;
+    l.classList.toggle('active', active);
+    active ? l.setAttribute('aria-current','page') : l.removeAttribute('aria-current');
+  });
+  if (PAGE_TITLES[id]) document.title = PAGE_TITLES[id];
+  const bc = document.getElementById('breadcrumb-label');
+  if (bc) bc.textContent = PANEL_LABELS[id] || id;
+  if (id === 'bulk') initBulk();
+  if (id === 'analytics') initAnalytics();
+  if (id === 'logs') initLogs();
+  if (id === 'dashboard') initDashboard();
+  if (window.innerWidth < 960) document.getElementById('sidebar').classList.remove('open');
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════
+let _lastFocus = null;
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('menu-btn');
+  const ov = document.getElementById('sb-overlay');
+  if (!sb.classList.contains('open')) _lastFocus = document.activeElement;
+  const open = sb.classList.toggle('open');
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (ov) ov.classList.toggle('show', open);
+}
+function closeSidebar() {
+  const sb = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('menu-btn');
+  const ov = document.getElementById('sb-overlay');
+  sb.classList.remove('open');
+  if (menuBtn) menuBtn.setAttribute('aria-expanded','false');
+  if (ov) ov.classList.remove('show');
+  if (_lastFocus) { setTimeout(() => { _lastFocus.focus(); _lastFocus = null; }, 50); }
+}
+
+// ═══════════════════════════════════════
+// WEBFLOW TOGGLE
+// ═══════════════════════════════════════
+function toggleWF() {
+  const on = document.getElementById('wf-toggle').checked;
+  const dot = document.getElementById('wf-dot');
+  const lbl = document.getElementById('wf-status-label');
+  if (dot) dot.className = 'wf-dot' + (on ? '' : ' off');
+  if (lbl) lbl.textContent = on ? 'Connected · Webflow Data API v2' : 'Disconnected from Webflow';
+  showToast(on ? 'Webflow Data API v2 reconnected' : 'Webflow disconnected', on ? 'success' : 'warn');
+  addLog('INFO','system', on ? 'webflow:reconnected' : 'webflow:disconnected', 'OAuth token refreshed', on ? 'req' : 'err');
+}
+
+// ═══════════════════════════════════════
+// TOASTS
+// ═══════════════════════════════════════
+function showToast(msg, type='success') {
+  const w = document.getElementById('toasts');
+  if (!w) return;
+  const ICONS = {
+    success:'<svg class="toast-icon" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="var(--c-teal-4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    error:'<svg class="toast-icon" aria-hidden="true" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="var(--c-red)" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="var(--c-red)" stroke-width="2" stroke-linecap="round"/></svg>',
+    info:'<svg class="toast-icon" aria-hidden="true" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#93c5fd" stroke-width="2"/><path d="M12 12v4M12 8h.01" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/></svg>',
+    warn:'<svg class="toast-icon" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="var(--c-amber)" stroke-width="1.8"/><path d="M12 9v4M12 17h.01" stroke="var(--c-amber)" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  const t = document.createElement('div');
+  t.className = `toast t-${type}`;
+  t.innerHTML = `${ICONS[type]||ICONS.info}<span>${msg}</span>`;
+  w.appendChild(t);
+  // SR announce
+  let lv = document.getElementById('sr-announce');
+  if (!lv) {
+    lv = Object.assign(document.createElement('div'), {id:'sr-announce'});
+    lv.setAttribute('aria-live','assertive'); lv.setAttribute('aria-atomic','true');
+    lv.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap';
+    document.body.appendChild(lv);
+  }
+  lv.textContent = ''; setTimeout(() => lv.textContent = msg, 50);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 250); }, 3200);
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function initDashboard() {
+  const c = document.getElementById('dash-chart');
+  if (!c || c.dataset.ok) return; c.dataset.ok = 1;
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const after = [64, 71, 68, 79, 84, 88, 92];
+  const before = [38, 44, 41, 52, 60, 67, 71];
+  c.innerHTML = `<div class="bchart">${after.map((s,i) => `<div class="bcol">
+    <span class="bcol-val">${s}</span>
+    <div class="bcol-bar" style="height:${(s/100)*88}px;background:${i===6?'var(--c-teal-3)':'rgba(20,184,166,.25)'};border-top:2px solid ${i===6?'var(--c-teal-4)':'rgba(20,184,166,.5)'}">
+      <div class="chart-tooltip">After: ${s} | Before: ${before[i]}<br>${days[i]}</div>
+    </div>
+    <span class="bcol-day">${days[i]}</span>
+  </div>`).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════
+// CONTENT GENERATOR
+// ═══════════════════════════════════════
+const SAMPLES = {
+  'Blog Post': {
+    'Professional': `# How GPT-4.1 and Webflow Data API v2 Are Reshaping Agency Workflows in 2026\n\nThe combination of GPT-4.1's million-token context window and Webflow's next-generation CMS architecture has fundamentally changed how leading agencies manage content at scale.\n\n## Why This Matters for Agencies Right Now\n\nWith Webflow's February 2026 migration to its next-gen CMS, bulk endpoints have become a first-class feature — meaning AI-driven updates can happen in a single authenticated request.\n\n• Consistent brand voice across 500+ CMS items\n• Keyword strategy applied uniformly without bottleneck\n• SEO rewrites that respect existing content structure\n• Automated slug generation from semantic title analysis`,
+    'Conversational': `Real talk: content management in Webflow used to be a slog.\n\nGPT-4.1 changed the game. The 1M token context window means you can feed it your entire site's content and get back a coherent rewrite strategy.\n\nPair that with Webflow's Data API v2 and you've got a pipeline that goes from "identified a problem" to "all 87 items updated" in under 4 minutes.\n\nI tested this across 12 client sites in Q1 2026. Average SEO score improvement: 34 points.`,
+    'Bold & Direct': `Your Webflow content is losing rankings every day it goes unoptimized.\n\nGPT-4.1 + Data API v2 = your entire CMS rewritten, scored, and published while you sleep.\n\n34-point average SEO lift. Per page. In minutes.\n\nStart now or fall further behind.`
+  },
+  'Landing Page Hero': {
+    'Professional': `**The AI Content Layer Your Webflow Stack Is Missing**\n\nConnect GPT-4.1 to your Webflow Data API v2 and transform your workflow — from manual and slow to automated, intelligent, and always on-brand.\n\nTrusted by 600+ Webflow agencies · 2.1M items optimized · 99.9% uptime\n\n[Start free trial →]  [View live demo →]`,
+    'Conversational': `Your Webflow content is losing search ground every day it goes unoptimized.\n\nWe built the tool we always wished existed — one that understands Webflow's CMS structure and updates your whole site in the time it takes to make coffee.\n\n✓ GPT-4.1 powered  ✓ Data API v2 native  ✓ Real-time SEO scoring\n\nJoin 600+ agencies. Free 14-day trial.`,
+    'Bold & Direct': `Stop manually updating Webflow content.\n\nOne click. Every page optimized. Published to Webflow.\n\n600+ agencies. 2.1M pages. 91/100 avg SEO score.\n\n[Get started free →]`
+  },
+  'Product Description': {
+    'Professional': `Transform your Webflow content workflow with the most capable AI optimization suite built for agencies in 2026.\n\nPowered by GPT-4.1 and connected directly to Webflow's Data API v2, this platform eliminates the gap between AI-generated content and your live CMS — with bulk operations, real-time SEO scoring, and a full audit trail of every change.`,
+    'Conversational': `Imagine updating every page on your Webflow site — titles, meta descriptions, slugs, body copy — all at once, all perfectly optimized for your target keywords.\n\nThat's what this does. Connect your Webflow site, add your keywords, click optimize. Done.`,
+    'Bold & Direct': `GPT-4.1. Webflow Data API v2. One platform.\n\nBulk optimize every CMS item. Push directly to production. Zero manual work.\n\nThe only AI content tool built natively for Webflow agencies.`
+  }
+};
+
+async function genContent() {
+  const promptEl = document.getElementById('g-prompt');
+  if (!promptEl || !promptEl.value.trim()) {
+    shakeInput('g-prompt');
+    showToast('Enter a topic or prompt first', 'warn');
+    if (promptEl) promptEl.focus();
+    return;
+  }
+  const type = document.getElementById('g-type').value;
+  const tone = document.getElementById('g-tone').value;
+  const btn = document.getElementById('g-btn');
+  const out = document.getElementById('g-output');
+  btn.innerHTML = '<div class="spin" style="color:var(--c-teal-3)"></div> Calling GPT-4.1…';
+  btn.disabled = true;
+  btn.setAttribute('aria-busy','true');
+  if (out) out.innerHTML = `<div class="typing-dots" style="margin-bottom:12px"><span></span><span></span><span></span></div>
+    <div class="skeleton skeleton-line w-90" style="height:13px"></div>
+    <div class="skeleton skeleton-line" style="height:13px;margin-top:8px"></div>
+    <div class="skeleton skeleton-line w-75" style="height:13px;margin-top:8px"></div>`;
+  addLog('POST','openai','/v1/chat/completions',`{model:"gpt-4.1",context_window:"1M",temperature:0.72}`);
+  await wait(1800 + Math.random() * 600);
+  const pool = SAMPLES[type] || SAMPLES['Blog Post'];
+  const text = pool[tone] || pool[Object.keys(pool)[0]];
+  addLog('200','openai','/v1/chat/completions',`{id:"chatcmpl-${rid()}",usage:{total_tokens:${390+Math.floor(Math.random()*100)}}}`,'success');
+  if (out) out.innerHTML = `<div style="font-size:.8125rem;color:var(--c-text);line-height:1.8;white-space:pre-wrap" class="fade-in">${text}</div>`;
+  const wc = text.split(/\s+/).length;
+  const wcEl = document.getElementById('g-wordcount');
+  if (wcEl) wcEl.textContent = wc + ' words';
+  const actions = document.getElementById('g-actions');
+  if (actions) actions.classList.remove('hidden');
+  btn.innerHTML = '<svg aria-hidden="true" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Generate with GPT-4.1';
+  btn.disabled = false;
+  btn.removeAttribute('aria-busy');
+  showToast('Content generated · ' + wc + ' words');
+}
+
+function copyGen() {
+  const out = document.getElementById('g-output');
+  if (!out) return;
+  navigator.clipboard.writeText(out.innerText).then(() => showToast('Copied to clipboard'));
+}
+
+async function pushWF() {
+  addLog('PATCH','webflow',`/v2/collections/items/${rid()}`,`{fieldData:{body:"...",metaDescription:"..."}}`);
+  await wait(700);
+  addLog('200','webflow',`/v2/collections/items/${rid()}`,`{id:"${rid()}",lastPublished:"${new Date().toISOString()}"}`,'success');
+  showToast('Pushed to Webflow Data API v2!');
+}
+
+// ═══════════════════════════════════════
+// SEO OPTIMIZER
+// ═══════════════════════════════════════
+const SEO_OUT = `# Award-Winning Webflow Development Agency · No-Code Web Design Experts\n\nWe craft high-performance websites and digital experiences that drive measurable business growth. As a certified Webflow agency, our team specializes in conversion-optimized design, next-gen CMS architecture, and AI-powered content workflows that scale.\n\n## Why Leading Brands Choose Our Webflow Agency\n\nFrom early-stage startups to enterprise platforms, we deliver a proven track record of transforming digital presence into competitive advantage. Our process combines strategic UX research, pixel-perfect visual design, and deep Webflow expertise — including Data API v2 integrations and MCP-powered workflows.\n\n**Ready to dominate your category?** [Get a free site audit →]`;
+
+async function runSEO() {
+  const btn = document.getElementById('seo-btn');
+  btn.innerHTML = '<div class="spin" style="color:var(--c-teal-3)"></div> Analyzing…';
+  btn.disabled = true; btn.setAttribute('aria-busy','true');
+  addLog('POST','openai','/v1/chat/completions',`{model:"gpt-4.1",messages:[{role:"system","content":"SEO specialist..."}]}`);
+  await wait(2200);
+  addLog('200','openai','/v1/chat/completions',`{id:"chatcmpl-${rid()}",usage:{completion_tokens:312}}`,'success');
+  const after = document.getElementById('seo-after');
+  if (after) { after.value = SEO_OUT; after.removeAttribute('readonly'); after.setAttribute('aria-readonly','true'); }
+  const wcAfter = document.getElementById('seo-wc-after');
+  if (wcAfter) wcAfter.textContent = SEO_OUT.split(/\s+/).length + ' words';
+  const scoreAfterEl = document.getElementById('seo-score-after');
+  if (scoreAfterEl) scoreAfterEl.textContent = 'Score: 93';
+  const smRead = document.getElementById('sm-read');
+  if (smRead) { smRead.textContent='Excellent'; smRead.style.color='var(--c-teal-4)'; }
+  const smKw = document.getElementById('sm-kw');
+  if (smKw) { smKw.textContent='2.9%'; smKw.style.color='var(--c-teal-4)'; }
+  const smH = document.getElementById('sm-h');
+  if (smH) { smH.textContent='H1+H2 ✓'; smH.style.color='var(--c-teal-4)'; }
+  // Score ring
+  const ring = document.getElementById('seo-ring-fill');
+  if (ring) { const circ=2*Math.PI*34; ring.style.strokeDashoffset=circ-(circ*93/100); }
+  const ringNum = document.getElementById('seo-ring-num');
+  if (ringNum) ringNum.textContent = '93';
+  const scoAfter = document.getElementById('sco-after-disp');
+  if (scoAfter) { scoAfter.textContent='93'; scoAfter.style.color='var(--c-teal-4)'; }
+  const scoDelta = document.getElementById('sco-delta');
+  if (scoDelta) { scoDelta.textContent='+51pts'; scoDelta.style.color='var(--c-teal-4)'; }
+  const suggWrap = document.getElementById('seo-sugg-wrap');
+  if (suggWrap) suggWrap.classList.remove('hidden');
+  const sugg = document.getElementById('seo-sugg');
+  if (sugg) sugg.innerHTML = `
+    <div class="seo-sugg-item ok"><svg aria-hidden="true" class="seo-sugg-icon" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="var(--c-teal-4)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:var(--c-text2)">Added primary H1 heading with keyword in first 60 characters</span></div>
+    <div class="seo-sugg-item ok"><svg aria-hidden="true" class="seo-sugg-icon" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="var(--c-teal-4)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:var(--c-text2)">H2 subheading added with secondary keyword variation</span></div>
+    <div class="seo-sugg-item ok"><svg aria-hidden="true" class="seo-sugg-icon" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="var(--c-teal-4)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:var(--c-text2)">Keyword density raised 0.4% → 2.9% (optimal: 1–3%)</span></div>
+    <div class="seo-sugg-item tip"><svg aria-hidden="true" class="seo-sugg-icon" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#93c5fd" stroke-width="1.8"/><path d="M12 12v4M12 8h.01" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/></svg><span style="color:var(--c-text2)">Add 1–2 client testimonials or stats for E-E-A-T boost (+4–6 pts)</span></div>
+    <div class="seo-sugg-item tip"><svg aria-hidden="true" class="seo-sugg-icon" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#93c5fd" stroke-width="1.8"/><path d="M12 12v4M12 8h.01" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/></svg><span style="color:var(--c-text2)">Consider adding FAQ schema for featured snippet opportunities</span></div>`;
+  btn.innerHTML = '<svg aria-hidden="true" width="13" height="13" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="2"/><path d="m21 21-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Optimize & Score';
+  btn.disabled = false; btn.removeAttribute('aria-busy');
+  showToast('SEO optimization complete — score: 93/100 (+51pts)');
+}
+
+// ═══════════════════════════════════════
+// BULK UPDATER
+// ═══════════════════════════════════════
+const ITEMS = [
+  {id:1,title:'Getting Started with Webflow',slug:'getting-started-webflow',meta:'Learn how to use Webflow to build websites.',score:38,status:'pending'},
+  {id:2,title:'No-Code Design Tools 2026',slug:'no-code-design-tools-2026',meta:'The best no-code tools for designers.',score:52,status:'pending'},
+  {id:3,title:'CSS Grid in Webflow',slug:'css-grid-webflow',meta:'How to use CSS grid layouts in Webflow.',score:61,status:'pending'},
+  {id:4,title:'Client Onboarding Template',slug:'client-onboarding',meta:'A template for onboarding web design clients.',score:44,status:'pending'},
+  {id:5,title:'Webflow vs WordPress 2026',slug:'webflow-vs-wordpress-2026',meta:'Comparing Webflow and WordPress for agencies.',score:71,status:'pending'},
+  {id:6,title:'CMS Architecture Best Practices',slug:'webflow-cms-best-practices',meta:'Tips for managing CMS content effectively.',score:33,status:'pending'},
+  {id:7,title:'E-commerce with Webflow',slug:'ecommerce-webflow',meta:'Build online stores with Webflow Ecommerce.',score:56,status:'pending'},
+  {id:8,title:'Webflow Interactions Guide 2026',slug:'webflow-interactions-2026',meta:'Create animations in Webflow.',score:48,status:'pending'},
+];
+const OPT = [
+  {title:"The Definitive Beginner's Guide to Webflow in 2026",slug:'beginners-guide-webflow-2026',meta:'Master Webflow with our 2026 guide. Visual web design, Data API v2, CMS setup — no code required.'},
+  {title:'12 Best No-Code Design Tools for Agencies in 2026',slug:'best-no-code-design-tools-2026',meta:'Compare the top no-code tools of 2026. Webflow, Framer, Figma — find the perfect agency stack.'},
+  {title:"Mastering CSS Grid in Webflow's Visual Canvas (2026)",slug:'css-grid-webflow-2026',meta:'Build complex CSS Grid layouts in Webflow. Includes 2026 patterns and performance best practices.'},
+  {title:'The Ultimate Webflow Client Onboarding Template 2026',slug:'webflow-client-onboarding-2026',meta:"Streamline your agency's onboarding. Covers contracts, briefs, Webflow CMS handoffs, and Data API v2 setup."},
+  {title:'Webflow vs WordPress in 2026: The Definitive Comparison',slug:'webflow-vs-wordpress-2026-comparison',meta:'Data-driven comparison of Webflow and WordPress for agencies. ROI, SEO, and Data API v2 capabilities.'},
+  {title:'Webflow Next-Gen CMS Architecture: Scale Without Chaos',slug:'webflow-nextgen-cms-2026',meta:'Optimize for the next-gen CMS architecture. Data API v2 bulk ops and performance best practices.'},
+  {title:'Webflow Ecommerce 2026: Build High-Converting Stores',slug:'webflow-ecommerce-guide-2026',meta:'Launch a Webflow store in 2026. Product setup, checkout optimization, and conversion rate best practices.'},
+  {title:'The 2026 Guide to Webflow Interactions & Motion Design',slug:'webflow-interactions-2026-guide',meta:'Create scroll animations and micro-interactions in Webflow. Step-by-step with live examples.'},
+];
+let bData = ITEMS.map(i => ({...i}));
+
+function sc(s) { return s>=80?'s-green':s>=60?'s-amber':'s-red'; }
+function sb(s) {
+  if (s==='pending')    return '<span class="badge b-slate">Pending</span>';
+  if (s==='optimizing') return '<span class="badge b-blue">Processing…</span>';
+  return '<span class="badge b-green">✓ Updated</span>';
+}
+
+function initBulk() {
+  showBulkSkeleton();
+  setTimeout(renderBulk, 380);
+}
+
+function showBulkSkeleton() {
+  const tbl = document.getElementById('bulk-table');
+  if (!tbl) return;
+  tbl.innerHTML = Array(5).fill(0).map(() => `
+    <div class="tbl-row" style="pointer-events:none">
+      <div class="tc-check"><div class="skeleton" style="width:16px;height:16px;border-radius:3px"></div></div>
+      <div class="tc-title"><div class="skeleton skeleton-line w-90"></div></div>
+      <div class="tc-slug"><div class="skeleton skeleton-line w-75"></div></div>
+      <div class="tc-meta"><div class="skeleton skeleton-line"></div></div>
+      <div class="tc-score"><div class="skeleton skeleton-line w-50" style="margin:0 auto"></div></div>
+      <div class="tc-status"><div class="skeleton" style="width:60px;height:20px;margin:0 auto;border-radius:4px"></div></div>
+    </div>`).join('');
+}
+
+function renderBulk() {
+  const tbl = document.getElementById('bulk-table');
+  if (!tbl) return;
+  const q = (document.getElementById('bulk-q').value || '').toLowerCase();
+  const rows = bData.filter(i => i.title.toLowerCase().includes(q) || i.slug.includes(q));
+  tbl.innerHTML = rows.length
+    ? rows.map(item => `
+      <div class="tbl-row" role="row">
+        <div class="tc-check" role="gridcell"><input type="checkbox" class="chk bulk-chk" data-id="${item.id}" aria-label="Select ${item.title}"/></div>
+        <div class="tc-title" role="gridcell" title="${item.title}">${item.title}</div>
+        <div class="tc-slug" role="gridcell" title="${item.slug}">${item.slug}</div>
+        <div class="tc-meta" role="gridcell" title="${item.meta}">${item.meta}</div>
+        <div class="tc-score ${sc(item.score)}" role="gridcell">${item.score}</div>
+        <div class="tc-status" role="gridcell">${sb(item.status)}</div>
+      </div>`).join('')
+    : '<div style="padding:32px;text-align:center;color:var(--c-text4);font-size:.875rem" role="row"><div role="gridcell">No items match your search</div></div>';
+}
+
+function chkAll() {
+  const all = document.getElementById('chk-all').checked;
+  document.querySelectorAll('.bulk-chk').forEach(c => c.checked = all);
+}
+
+function resetBulk() {
+  if (!confirm('Reset all items to original? This cannot be undone.')) return;
+  bData = ITEMS.map(i => ({...i}));
+  document.getElementById('bulk-q').value = '';
+  renderBulk();
+  showToast('Table reset', 'info');
+}
+
+async function runBulk() {
+  const ids = [...document.querySelectorAll('.bulk-chk:checked')].map(c => parseInt(c.dataset.id));
+  if (!ids.length) { showToast('Select at least one item to optimize','warn'); return; }
+  const btn = document.getElementById('bulk-btn');
+  btn.innerHTML = '<div class="spin" style="color:var(--c-teal-3)"></div> Optimizing…';
+  btn.disabled = true; btn.setAttribute('aria-busy','true');
+  addLog('POST','openai','/v1/chat/completions',`{model:"gpt-4.1",n:${ids.length},system:"Optimize Webflow CMS items..."}`);
+  addLog('GET','webflow',`/v2/collections/Blog/items?ids=${ids.join(',')}`,`{}`);
+  for (const id of ids) {
+    bData.find(i => i.id===id).status = 'optimizing';
+    renderBulk();
+    await wait(500 + Math.random() * 500);
+    const opt = OPT[id-1];
+    const item = bData.find(i => i.id===id);
+    item.title=opt.title; item.slug=opt.slug; item.meta=opt.meta;
+    item.score=84+Math.floor(Math.random()*10); item.status='done';
+    addLog('PATCH','webflow',`/v2/collections/items/${rid()}`,`{fieldData:{title:"${opt.title.slice(0,28)}..."}}`);
+    addLog('200','webflow',`/v2/collections/items/${rid()}`,`{id:"${rid()}",published:true}`,'success');
+    renderBulk();
+  }
+  btn.innerHTML = '<svg aria-hidden="true" width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Optimize Selected';
+  btn.disabled = false; btn.removeAttribute('aria-busy');
+  showToast(`${ids.length} items optimized & published to Webflow!`);
+  burstConfetti();
+}
+
+// ═══════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════
+function initAnalytics() {
+  const chart = document.getElementById('an-chart');
+  const labels = document.getElementById('an-labels');
+  if (!chart || chart.dataset.ok) return; chart.dataset.ok = 1;
+  const months = ['Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26'];
+  const vals = [980,1240,1120,1680,2200,2780,3260];
+  const max = Math.max(...vals);
+  chart.innerHTML = vals.map((v,i) => {
+    const last = i === vals.length-1;
+    return `<div class="an-bar" style="flex:1;height:${(v/max)*100}%;background:${last?'var(--c-teal-3)':'rgba(20,184,166,.2)'};border-top:2px solid ${last?'var(--c-teal-4)':'rgba(20,184,166,.4)'}">
+      <div class="chart-tooltip">${months[i]}<br>${v.toLocaleString()} visitors</div>
+    </div>`;
+  }).join('');
+  if (labels) labels.innerHTML = months.map(m => `<span class="an-label">${m}</span>`).join('');
+}
+
+// ═══════════════════════════════════════
+// API LOGS
+// ═══════════════════════════════════════
+const INIT_LOGS = [
+  {m:'GET',  svc:'webflow', path:'/v2/sites',                          body:'{}',                                                                                 t:'req'},
+  {m:'200',  svc:'webflow', path:'/v2/sites',                          body:'{"id":"wf_9a1b2c","displayName":"my-agency","nextGenCMS":true}',                     t:'success'},
+  {m:'GET',  svc:'webflow', path:'/v2/collections?limit=10',           body:'{}',                                                                                 t:'req'},
+  {m:'200',  svc:'webflow', path:'/v2/collections',                    body:'{"collections":[{"id":"col_1","displayName":"Blog"}]}',                              t:'success'},
+  {m:'POST', svc:'openai',  path:'/v1/chat/completions',               body:'{"model":"gpt-4.1","context_window":"1M","messages":[...]}',                         t:'req'},
+  {m:'200',  svc:'openai',  path:'/v1/chat/completions',               body:'{"id":"chatcmpl-Ax9Bz","model":"gpt-4.1","usage":{"total_tokens":421}}',             t:'success'},
+  {m:'PATCH',svc:'webflow', path:'/v2/collections/col_1/items/bulk',   body:'{"items":[{"id":"item_1",...},{"id":"item_2",...}]}',                                 t:'req'},
+  {m:'200',  svc:'webflow', path:'/v2/collections/items/bulk',         body:'{"updatedItems":2,"published":true}',                                                t:'success'},
+];
+
+function initLogs() {
+  const cont = document.getElementById('log-container');
+  if (!cont || cont.dataset.ok) return; cont.dataset.ok = 1;
+  cont.innerHTML = '';
+  INIT_LOGS.forEach(e => rl(e, cont));
+}
+
+function addLog(m, svc, path, body, t='req') {
+  const cont = document.getElementById('log-container');
+  if (!cont) return;
+  rl({m,svc,path,body,t}, cont);
+  cont.scrollTop = cont.scrollHeight;
+}
+
+function rl({m,svc,path,body,t}, cont) {
+  const MC = {GET:'m-get',POST:'m-post',PATCH:'m-patch',DELETE:'m-delete','200':'m-ok','400':'m-err','429':'m-err',INFO:'m-ok'};
+  const PC = {req:'p-req',success:'p-ok',error:'p-err'};
+  const ts = new Date().toISOString().slice(11,23);
+  const d = document.createElement('div');
+  d.className = 'll fade-in';
+  d.innerHTML = `<span class="ll-ts">[${ts}]</span><span class="ll-method ${MC[m]||'p-req'}">${m}</span><span class="ll-svc">${svc}</span><span class="ll-path ${PC[t]||'p-req'}">${path}</span><span class="ll-body">${String(body).slice(0,90)}${body.length>90?'…':''}</span>`;
+  cont.appendChild(d);
+}
+
+function clearLogs() {
+  if (!confirm('Clear all API logs?')) return;
+  const c = document.getElementById('log-container');
+  if (c) { c.innerHTML=''; delete c.dataset.ok; }
+  showToast('Logs cleared','info');
+}
+
+function injectLiveLogs() {
+  const entries = [
+    {m:'GET',  svc:'webflow', path:'/v2/collections/Blog/items?limit=100',     body:'{}',                                                                       t:'req'},
+    {m:'200',  svc:'webflow', path:'/v2/collections/Blog/items',               body:'{"items":[...],"count":8,"moreItems":false}',                              t:'success'},
+    {m:'POST', svc:'openai',  path:'/v1/chat/completions',                     body:'{"model":"gpt-4.1","messages":[{"role":"system","content":"SEO expert"}]}', t:'req'},
+    {m:'200',  svc:'openai',  path:'/v1/chat/completions',                     body:`{"id":"chatcmpl-${rid()}","usage":{"total_tokens":${340+Math.floor(Math.random()*200)}}}`, t:'success'},
+    {m:'PATCH',svc:'webflow', path:`/v2/collections/items/${rid()}`,           body:'{"fieldData":{"title":"AI-optimized title","slug":"optimized-slug"}}',     t:'req'},
+    {m:'200',  svc:'webflow', path:`/v2/collections/items/${rid()}`,           body:`{"id":"item_x","published":true}`,                                         t:'success'},
+  ];
+  let delay = 0;
+  entries.forEach(e => { setTimeout(() => addLog(e.m,e.svc,e.path,e.body,e.t), delay += 200 + Math.random()*150); });
+  showToast('Live traffic simulated in logs','info');
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function rid() { return Math.random().toString(36).slice(2,11); }
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+function shakeInput(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('input-error'); void el.offsetWidth; el.classList.add('input-error');
+  el.setAttribute('aria-invalid','true');
+  setTimeout(() => { el.classList.remove('input-error'); el.removeAttribute('aria-invalid'); }, 500);
+}
+function burstConfetti() {
+  const btn = document.getElementById('bulk-btn');
+  const rect = btn ? btn.getBoundingClientRect() : {left: window.innerWidth/2, top: window.innerHeight/2, width:0, height:0};
+  const x = rect.left + rect.width/2, y = rect.top + rect.height/2;
+  const colors = ['#14b8a6','#2dd4bf','#5eead4','#a78bfa','#60a5fa','#34d399','#fbbf24'];
+  for (let i=0; i<32; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const angle = Math.random() * 2 * Math.PI;
+    const dist = 60 + Math.random() * 130;
+    el.style.cssText = `left:${x}px;top:${y}px;background:${colors[i%colors.length]};--dx:${Math.round(Math.cos(angle)*dist)}px;--dy:${Math.round(Math.sin(angle)*dist)}px;--dr:${Math.round(Math.random()*720-360)}deg;width:${5+Math.floor(Math.random()*7)}px;height:${4+Math.floor(Math.random()*5)}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+}
+
+function dlHTML() {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([html], {type:'text/html'})),
+    download: 'webflow-ai-optimizer-pwa-2026.html'
+  });
+  a.click();
+  showToast('Downloading PWA · 2026 edition');
+}
+
+
+// ═══════════════════════════════════════════════════════
+// UNIFIED EVENT DELEGATION (no inline onclick handlers)
+// Required for CSP/sandboxed iframe compatibility
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+
+  // ── Click delegation ──
+  document.addEventListener('click', function(e) {
+    const el = e.target.closest('[data-nav],[data-action]');
+    if (!el) return;
+
+    const navTarget = el.dataset.nav;
+    const action    = el.dataset.action;
+
+    if (navTarget) { nav(navTarget); return; }
+
+    switch(action) {
+      case 'toggle-sidebar':  toggleSidebar(); break;
+      case 'close-sidebar':   closeSidebar();  break;
+      case 'download':        dlHTML();        break;
+      case 'notif':           showToast('Notifications coming in v3.2','info'); break;
+      case 'sync':            showToast('Syncing from Webflow Data API v2…','info'); break;
+      case 'gen-content':     genContent();    break;
+      case 'copy-gen':        copyGen();       break;
+      case 'push-wf':         pushWF();        break;
+      case 'run-seo':         runSEO();        break;
+      case 'reset-bulk':      resetBulk();     break;
+      case 'run-bulk':        runBulk();       break;
+      case 'add-integration': showToast('Ahrefs, SEMrush, GA4 integrations — v3.2','info'); break;
+      case 'inject-logs':     injectLiveLogs(); break;
+      case 'clear-logs':      clearLogs();     break;
+      case 'dismiss-install':
+        const ib = document.getElementById('install-banner');
+        if (ib) ib.classList.add('hidden');
+        break;
+      case 'scroll-top-btn':
+        window.scrollTo({top:0,behavior:'smooth'});
+        break;
+    }
+  });
+
+  // ── Change delegation (toggle, select-all) ──
+  document.addEventListener('change', function(e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    if (el.dataset.action === 'toggle-wf') toggleWF();
+    if (el.dataset.action === 'chk-all')   chkAll();
+  });
+
+  // ── Input delegation (bulk search) ──
+  document.addEventListener('input', function(e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    if (el.dataset.action === 'bulk-search') renderBulk();
+  });
+
+  // ── Keyboard: Enter/Space on sidebar links ──
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest('[data-nav]');
+    if (!el) return;
+    e.preventDefault();
+    nav(el.dataset.nav);
+  });
+
+});
+
+// ═══════════════════════════════════════
+// MICRO-INTERACTIONS
+// ═══════════════════════════════════════
+// Ripple
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.btn,.topbar-btn');
+  if (!btn || btn.disabled) return;
+  const r = btn.getBoundingClientRect();
+  btn.style.setProperty('--rx', ((e.clientX - r.left)/r.width*100)+'%');
+  btn.style.setProperty('--ry', ((e.clientY - r.top)/r.height*100)+'%');
+});
+// Scroll progress
+window.addEventListener('scroll', () => {
+  const prog = document.getElementById('scroll-progress');
+  const top  = document.getElementById('scroll-top');
+  const pct  = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight || 1)) * 100);
+  if (prog) { prog.style.width = pct+'%'; prog.setAttribute('aria-valuenow', pct); }
+  if (top)  top.classList.toggle('visible', window.scrollY > 300);
+}, {passive:true});
+// Network
+window.addEventListener('online',  () => { const b=document.getElementById('offline-banner'); if(b) b.classList.remove('show'); showToast('Back online','success'); });
+window.addEventListener('offline', () => { const b=document.getElementById('offline-banner'); if(b) b.classList.add('show'); showToast('Network offline — running from cache','warn'); });
+if (!navigator.onLine) { const b=document.getElementById('offline-banner'); if(b) b.classList.add('show'); }
+// Color scheme
+const mqLight = window.matchMedia('(prefers-color-scheme:light)');
+function applyTheme(e) {
+  document.documentElement.setAttribute('data-theme', e.matches?'light':'dark');
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = e.matches ? '#f8fafc' : '#080809';
+}
+mqLight.addEventListener('change', applyTheme);
+applyTheme(mqLight);
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape' && document.getElementById('sidebar').classList.contains('open')) closeSidebar();
+  if ((e.ctrlKey||e.metaKey) && e.key==='k') {
+    e.preventDefault();
+    const s = document.getElementById('bulk-q');
+    if (s && document.getElementById('panel-bulk').classList.contains('active')) { s.focus(); s.select(); }
+  }
+});
+// Focus trap
+document.getElementById('sidebar').addEventListener('keydown', e => {
+  if (window.innerWidth>=960 || !document.getElementById('sidebar').classList.contains('open') || e.key!=='Tab') return;
+  const focusable = [...document.querySelectorAll('#sidebar .sb-link, #sidebar button')];
+  const first=focusable[0], last=focusable[focusable.length-1];
+  if (e.shiftKey && document.activeElement===first)       { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement===last)  { e.preventDefault(); first.focus(); }
+});
+// PWA install
+let _deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); _deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.classList.remove('hidden');
+});
+const installBtn = document.getElementById('install-btn');
+if (installBtn) installBtn.onclick = async () => {
+  if (!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  const {outcome} = await _deferredPrompt.userChoice;
+  _deferredPrompt = null;
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.classList.add('hidden');
+  showToast(outcome==='accepted' ? 'App installed! 🎉' : 'Install dismissed', outcome==='accepted' ? 'success' : 'info');
+};
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.classList.add('hidden');
+  showToast('Webflow AI installed as native app!');
+});
+// Standalone detection
+const isStandalone = window.matchMedia('(display-mode:standalone)').matches || navigator.standalone===true;
+if (isStandalone) document.documentElement.classList.add('standalone');
+// Share target
+if (location.search.includes('title=') || location.search.includes('text=')) {
+  const params = new URLSearchParams(location.search);
+  const text = params.get('title') || params.get('text') || '';
+  if (text) { nav('generator'); setTimeout(() => { const p=document.getElementById('g-prompt'); if(p){p.value=text;p.focus();} }, 200); }
+}
+// Page-load bar
+window.addEventListener('load', () => {
+  const bar = document.getElementById('page-load-bar');
+  if (bar) { bar.style.transition='opacity .3s'; bar.style.opacity='0'; setTimeout(()=>bar.remove(),350); }
+});
+// SEO word count live
+const seoBefore = document.getElementById('seo-before');
+const seoWcBefore = document.getElementById('seo-wc-before');
+if (seoBefore && seoWcBefore) {
+  const countWords = s => s.trim().split(/\s+/).filter(Boolean).length;
+  seoBefore.addEventListener('input', function() { seoWcBefore.textContent = countWords(this.value) + ' words'; });
+  seoWcBefore.textContent = countWords(seoBefore.value) + ' words';
+}
+// Hash nav
+if (location.hash) { const id=location.hash.slice(1); if (PANELS.includes(id)) nav(id); }
+// Init
+initDashboard();
+initLogs();
+</script>
+</body>
+</html>
